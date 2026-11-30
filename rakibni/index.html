@@ -1622,6 +1622,147 @@ fbq('track', 'PageView');
   paintChips(); paintPrices(); select('set'); setDelivery('home');
 })();
 </script>
+<!-- ===== WHERE PEOPLE STOP (added 30 Nov 2026) =====
+     Tells the store how far down this page each counted visitor gets, so /split
+     can show the drop-off per version (A/B) and per ad. It is its own <script>
+     on purpose: if anything in here ever breaks, it breaks alone. The offers,
+     the form and the order button above never call it and never wait for it.
+     What it reports (the store keeps only the FIRST time of each):
+       order  - the offers section fills 30% of the screen, or an «اطلب» button
+       plan   - the first tap on an offer card or a world chip, and which one
+       form   - the first focus in a form field
+       wilaya - a wilaya chosen = the delivery fee appears (the fee goes too)
+       press  - «أكّد الطلب» pressed; err = the message then shown under it
+       placed - the thank-you screen appeared
+       sec    - the furthest section seen
+     Nothing is sent before 3 s after load (that is the "stayed" step), then at
+     most every 2 s while something new happens, and once more as the page
+     closes. text/plain + keepalive, like the visitor counter. Only COUNTED
+     visitors report (the launch link and the family door); ?preview never does.
+     It also tells Meta AddToCart (first tap) and InitiateCheckout (form
+     started), once per page load. The Purchase event above is untouched. -->
+<script>
+(function(){
+  'use strict';
+  try{
+    var RK = window.CURIO_RK;
+    if(!RK || !RK.id || (RK.t !== 'rakibni-launch' && RK.t !== 'rakibni-warm')) return;
+    var API = window.CURIO_API || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:5522' : 'https://stirring-marigold-3dd8e9.netlify.app');
+    var $ = function(id){ return document.getElementById(id); };
+    var S = {}, sentJson = '', timer = 0, ready = false, retried = false, told = {};
+
+    function send(){
+      clearTimeout(timer); timer = 0;
+      var json = JSON.stringify(S);
+      if(json === '{}' || json === sentJson) return;
+      sentJson = json;
+      try{
+        fetch(API+'/api/split/step', {method:'POST', headers:{'Content-Type':'text/plain'}, credentials:'omit', keepalive:true,
+          body:JSON.stringify({test:RK.t, variant:RK.v, visitorId:RK.id, s:S})})
+          .then(function(r){
+            // 202 = the visitor counter has not made this visitor's row yet: once more, a bit later.
+            if(r.status === 202 && !retried){ retried = true; sentJson = ''; setTimeout(send, 4000); }
+          })
+          .catch(function(){ sentJson = ''; });
+      }catch(e){}
+    }
+    function later(){ if(ready && !timer) timer = setTimeout(send, 2000); }
+    function mark(k, v){ if(S[k] === undefined){ S[k] = v; later(); } }
+
+    // Meta's own funnel, once per page load each. Value = the price on the card.
+    function meta(ev, card){
+      if(told[ev]) return; told[ev] = 1;
+      try{
+        if(typeof fbq !== 'function') return;
+        var p = {content_type:'product', currency:'DZD'};
+        if(card){
+          var pr = card.querySelector('.plan-price [data-price]');
+          var v = pr ? +pr.textContent.replace(/[^\d]/g, '') : 0;
+          if(v) p.value = v;
+          p.content_name = card.getAttribute('data-plan');
+        }
+        fbq('track', ev, p);
+      }catch(e){}
+    }
+
+    /* how far down: a section counts once it fills 30% of the screen (or all
+       of it is on screen, if it is shorter than that) */
+    var SECS = ['top','how','worlds','why','gift','order','faq','box'], deepest = 0, ticking = false;
+    function onScreen(el){
+      var h = window.innerHeight || document.documentElement.clientHeight;
+      if(!el || !h) return false;
+      var r = el.getBoundingClientRect(), seen = Math.min(r.bottom, h) - Math.max(r.top, 0);
+      return seen > 0 && (seen >= h * 0.3 || seen >= r.height - 1);
+    }
+    function look(){
+      for(var i = SECS.length - 1; i > deepest; i--){
+        if(onScreen($(SECS[i]))){ deepest = i; S.sec = SECS[i]; later(); break; }
+      }
+      if(onScreen($('order'))) mark('order', 1);
+    }
+    // A plain timer, not requestAnimationFrame: a frame never comes in a page
+    // that is not being drawn, and then the flag below would stay stuck.
+    function onScroll(){ if(!ticking){ ticking = true; setTimeout(function(){ ticking = false; look(); }, 150); } }
+    addEventListener('scroll', onScroll, {passive:true});
+    addEventListener('resize', onScroll, {passive:true});
+    look();
+    document.querySelectorAll('[data-go="order"]').forEach(function(b){ b.addEventListener('click', function(){ mark('order', 1); }); });
+
+    /* the offers: the first tap, whichever card or chip it was. The full set is
+       already selected when the page opens, so someone can order without one. */
+    var plansBox = document.querySelector('.plans');
+    function tapped(e){
+      var card = e.target.closest && e.target.closest('.plan'); if(!card) return;
+      var chip = e.target.closest('.chip');
+      mark('order', 1);
+      if(S.plan === undefined){ mark('plan', chip ? chip.getAttribute('data-kind') : card.getAttribute('data-plan')); meta('AddToCart', card); }
+    }
+    if(plansBox){
+      plansBox.addEventListener('click', tapped);
+      plansBox.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' ') tapped(e); });
+    }
+
+    /* the form */
+    var form = $('cform'), wsel = $('f-wilaya');
+    function startForm(e){
+      if(S.form !== undefined || !e.target.classList || !e.target.classList.contains('in')) return;
+      mark('order', 1); mark('form', 1);
+      meta('InitiateCheckout', document.querySelector('.plan[aria-checked="true"]'));
+    }
+    function feeNow(){ var d = (($('s-ship') || {}).textContent || '').replace(/[^\d]/g, ''); return d ? +d : null; }
+    function noteFee(){ var f = feeNow(); if(f != null && f !== S.fee){ S.fee = f; later(); } }
+    if(form){
+      form.addEventListener('focusin', startForm);
+      form.addEventListener('input', startForm);   // autofill fills fields without focusing them
+    }
+    // These run after the page's own handlers (registered earlier), so the fee on screen is already updated.
+    if(wsel) wsel.addEventListener('change', function(){ if(wsel.value){ mark('wilaya', 1); noteFee(); } });
+    ['d-home','d-office'].forEach(function(id){ var b = $(id); if(b) b.addEventListener('click', function(){ if(S.wilaya) noteFee(); }); });
+    var btn = $('confirm');
+    if(btn) btn.addEventListener('click', function(){ mark('order', 1); mark('press', 1); });
+
+    /* what the visitor was told under the button, and the thank-you screen */
+    var cerr = $('cerr'), done = $('done');
+    if(window.MutationObserver){
+      if(cerr) new MutationObserver(function(){
+        var t = (cerr.textContent || '').trim().slice(0, 160);
+        if(t && cerr.classList.contains('on') && t !== S.err){ S.err = t; later(); }
+      }).observe(cerr, {childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['class']});
+      if(done) new MutationObserver(function(){
+        if(done.classList.contains('on') && !S.placed){ S.placed = 1; send(); }
+      }).observe(done, {attributes:true, attributeFilter:['class']});
+    }
+
+    /* start reporting 3 s after the page is ready (the visitor counter goes out
+       at that same moment, so this visitor's row exists by then), and send
+       whatever is left as the page closes */
+    function go(){ setTimeout(function(){ ready = true; S.hello = 1; send(); }, 3000); }
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+    addEventListener('pagehide', function(){ if(ready) send(); });
+    document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden' && ready) send(); });
+  }catch(e){}
+})();
+</script>
 <!-- The page furniture the prototype never had. The header is sticky and the order bar
      floats over the bottom, so the pinned stage is squeezed to the gap between them.
      Measured rather than guessed: both change height between a phone and a desktop, and
