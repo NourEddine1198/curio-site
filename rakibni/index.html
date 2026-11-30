@@ -1719,11 +1719,14 @@ fbq('track', 'PageView');
       var r = el.getBoundingClientRect(), seen = Math.min(r.bottom, h) - Math.max(r.top, 0);
       return seen > 0 && (seen >= h * 0.3 || seen >= r.height - 1);
     }
+    var ORDER_AT = SECS.indexOf('order');
     function look(){
       for(var i = SECS.length - 1; i > deepest; i--){
         if(onScreen($(SECS[i]))){ deepest = i; S.sec = SECS[i]; later(); break; }
       }
-      if(onScreen($('order'))) mark('order', 1);
+      // On screen now, or already passed: a fast flick (or a jump to the
+      // bottom) can carry someone past the offers between two checks.
+      if(deepest >= ORDER_AT || onScreen($('order'))) mark('order', 1);
     }
     // A plain timer, not requestAnimationFrame: a frame never comes in a page
     // that is not being drawn, and then the flag below would stay stuck.
