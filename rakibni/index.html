@@ -21,20 +21,30 @@
 
 <script>
 /* ===== THE SPLIT (runs before anything is drawn) =====
-   One link, two offer pages. Each new visitor gets page A or page B at random
+   One link, two prices. Each new visitor gets side A or side B at random
    (a fair coin) and KEEPS it: the choice is saved in this browser, so the same
    person always sees the same offer. That stickiness is what makes the test
    honest - and what stops a customer seeing two prices for the same box.
+   THE PRICE TEST "rakibni-price" (from 30 Nov 2026). The page, the words and
+   the offer are the same on both sides; only the price differs:
      A = 1 world 2,200 · full collection 4,400 (pay 2, the 3rd is a gift)
-     B = the ladder: 1 world 2,200 · 2 worlds 3,900 · full set 4,900
+     B = 1 world 1,600 · full collection 3,200 (pay 2, the 3rd is a gift)
+   B sells products of its own (rakibni-b2-*), so the server charges 1,600
+   only to B. The first test's ladder page (2,200 / 3,900 / 4,900) is retired:
+   its markup (.only-b) stays in the file but is never shown, because
+   data-offer is now always "A". data-arm is the price side.
+   A visitor who already saw the page in the first test ("rakibni-launch")
+   keeps their side - A stays A, the old B gets the cheaper B, never a dearer
+   price - but is counted APART ("rakibni-carry"), so the price test only
+   counts people who have seen nothing else.
    ?door=family  - the WhatsApp link for past buyers: always A, counted APART
                    (test "rakibni-warm"), and remembered from then on.
-   ?preview=A|B  - for us, to look at one page: not saved, not counted, and the
+   ?preview=A|B  - for us, to look at one side: not saved, not counted, and the
                    order is not tagged. Never put it in an ad.
    The server keeps the truth: it charges each product's own price and only
    accepts these test names. */
 (function(){
-  var KEY='curio-rk', TEST='rakibni-launch';
+  var KEY='curio-rk', TEST='rakibni-price', OLD='rakibni-launch', CARRY='rakibni-carry';
   function read(){
     try{var s=localStorage.getItem(KEY);if(s)return JSON.parse(s);}catch(e){}
     try{var m=document.cookie.match(/(?:^|;\s*)curio-rk=([^;]+)/);if(m)return JSON.parse(decodeURIComponent(m[1]));}catch(e){}
@@ -57,13 +67,16 @@
     st={t:'preview',v:preview,id:''};
   }else{
     st=read();
-    var known=st&&st.id&&(st.t===TEST&&(st.v==='A'||st.v==='B')||st.t==='rakibni-warm');
+    var ab=st&&(st.v==='A'||st.v==='B');
+    if(st&&st.id&&st.t===OLD&&ab){st={t:CARRY,v:st.v,id:st.id};save(st);}
+    var known=st&&st.id&&((st.t===TEST||st.t===CARRY)&&ab||st.t==='rakibni-warm');
     if(q.door==='family'){st={t:'rakibni-warm',v:'A',id:(known&&st.id)||newId()};save(st);}
     else if(!known){st={t:TEST,v:(rand(1)[0]&1)?'B':'A',id:newId()};save(st);}
   }
   window.CURIO_RK=st;
   var root=document.documentElement;
-  root.setAttribute('data-offer',st.v);
+  root.setAttribute('data-offer','A');
+  root.setAttribute('data-arm',st.v);
   if(st.t==='rakibni-warm')root.setAttribute('data-door','family');
   if(st.t==='preview')root.setAttribute('data-preview',st.v);
 })();
@@ -84,6 +97,10 @@
   :root[data-offer="B"] .only-a{display:none!important}
   :root:not([data-offer="B"]) .only-b{display:none!important}
   :root:not([data-door="family"]) .only-family{display:none!important}
+  /* Price side B: the numbers written in this HTML are side A's. Keep them
+     invisible until the script has painted B's own, so a slow phone never
+     flashes 2,200 on the 1,600 page. (paintPrices adds .rk-priced.) */
+  :root[data-arm="B"]:not(.rk-priced) [data-price]{visibility:hidden}
   :root[data-door="family"] .not-family{display:none!important}
 
   html{scroll-behavior:smooth}
@@ -1260,9 +1277,13 @@ fbq('track', 'PageView');
   'use strict';
   /* ===== where the store lives ===== */
   var API = window.CURIO_API || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:5522' : 'https://stirring-marigold-3dd8e9.netlify.app');
-  var RK = window.CURIO_RK || {t:'rakibni-launch', v:'A', id:''};
-  var V = RK.v === 'B' ? 'B' : 'A';
-  var COUNTED = RK.t === 'rakibni-launch' || RK.t === 'rakibni-warm';
+  var RK = window.CURIO_RK || {t:'preview', v:'A', id:''};
+  // V = the LAYOUT. Only "A" is shown now: the ladder (V "B") is retired with
+  // the first test, and its code below simply never runs. ARM = the price
+  // side of the price test: B sells the rakibni-b2-* products (1,600 / 3,200).
+  var V = 'A';
+  var ARM = RK.v === 'B' ? 'B' : 'A';
+  var COUNTED = ['rakibni-price','rakibni-carry','rakibni-warm'].indexOf(RK.t) !== -1;
   var loadedAt = Date.now();
   var $ = function(id){ return document.getElementById(id); };
   var fmt = function(n){ return Number(n).toLocaleString('en'); };
@@ -1298,14 +1319,17 @@ fbq('track', 'PageView');
      whatever this page says — so a price changed in the admin changes here too. */
   var PRICE = {'rakibni-algeria':2200,'rakibni-animals':2200,'rakibni-vehicles':2200,
     'rakibni-set-gift':4400,'rakibni-set':4900,
-    'rakibni-duo-algeria-animals':3900,'rakibni-duo-algeria-vehicles':3900,'rakibni-duo-animals-vehicles':3900};
+    'rakibni-duo-algeria-animals':3900,'rakibni-duo-algeria-vehicles':3900,'rakibni-duo-animals-vehicles':3900,
+    'rakibni-b2-algeria':1600,'rakibni-b2-animals':1600,'rakibni-b2-vehicles':1600,'rakibni-b2-set-gift':3200};
   var ACTIVE = {};
-  var SET = V === 'A' ? 'rakibni-set-gift' : 'rakibni-set';
+  // One world and the set, each on this visitor's price side.
+  var WORLD = ARM === 'B' ? 'rakibni-b2-' : 'rakibni-';
+  var SET = ARM === 'B' ? 'rakibni-b2-set-gift' : V === 'A' ? 'rakibni-set-gift' : 'rakibni-set';
   var state = {plan:'set', one:'algeria', two:['algeria','animals'], qty:1, delivery:'home'};
 
   function duoSlug(ws){ var a = ws.slice().sort(function(x,y){ return ORDER.indexOf(x)-ORDER.indexOf(y); }); return 'rakibni-duo-'+a[0]+'-'+a[1]; }
-  function slugOf(plan){ return plan==='set' ? SET : plan==='two' ? duoSlug(state.two) : 'rakibni-'+state.one; }
-  function worldPrice(){ return PRICE['rakibni-algeria']; }
+  function slugOf(plan){ return plan==='set' ? SET : plan==='two' ? duoSlug(state.two) : WORLD+state.one; }
+  function worldPrice(){ return PRICE[WORLD+'algeria']; }
   function labelOf(plan){
     if(plan==='set') return 'المجموعة الكاملة (3 عوالم)';
     if(plan==='two') return 'زوج عوالم: '+state.two.slice().sort(function(x,y){return ORDER.indexOf(x)-ORDER.indexOf(y);}).map(function(k){return WORLDS[ORDER.indexOf(k)].short;}).join(' + ');
@@ -1320,6 +1344,7 @@ fbq('track', 'PageView');
     document.querySelectorAll('[data-compare]').forEach(function(el){ var k=el.getAttribute('data-compare'); if(cmp[k]!=null) el.textContent = fmt(cmp[k]); });
     var save = {two: one*2 - two, set: one*3 - set};
     document.querySelectorAll('[data-save]').forEach(function(el){ var k=el.getAttribute('data-save'); if(save[k]!=null) el.textContent = fmt(save[k]); });
+    document.documentElement.classList.add('rk-priced');   // side B's numbers are in: show them
   }
 
   /* ===== the plan cards ===== */
@@ -1646,7 +1671,7 @@ fbq('track', 'PageView');
   'use strict';
   try{
     var RK = window.CURIO_RK;
-    if(!RK || !RK.id || (RK.t !== 'rakibni-launch' && RK.t !== 'rakibni-warm')) return;
+    if(!RK || !RK.id || ['rakibni-price','rakibni-carry','rakibni-warm'].indexOf(RK.t) === -1) return;
     var API = window.CURIO_API || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:5522' : 'https://stirring-marigold-3dd8e9.netlify.app');
     var $ = function(id){ return document.getElementById(id); };
     var S = {}, sentJson = '', timer = 0, ready = false, retried = false, told = {};
