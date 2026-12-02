@@ -476,6 +476,28 @@
       gap: 6px;
     }
     .btn-zr:disabled { background: #374151; }
+    /* «اطبع الملصق» — ZR's own label page (4 per A4 sheet), from the order pop-up. */
+    .btn-label {
+      background: linear-gradient(135deg, #6d28d9, #8b5cf6);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-label:disabled { background: #374151; }
+    .btn-label svg, .btn-bulk svg { flex: none; }
+    .btn-bulk-labels { display: inline-flex; align-items: center; gap: 6px; background: #6d28d9; }
+    .labels-info {
+      display: none;
+      flex-basis: 100%;
+      font-size: 13px;
+      line-height: 1.9;
+      color: var(--ink-soft);
+    }
+    .labels-info.open { display: block; }
+    .labels-info a { color: var(--ink); font-weight: 800; text-decoration: underline; }
+    .labels-info .labels-bad { color: #fca5a5; }
+    .btn-label .spinner,
+    .btn-bulk-labels .spinner,
     .btn-zr .spinner,
     .btn-ecotrack .spinner {
       display: inline-block;
@@ -1080,7 +1102,9 @@
     <span style="color:var(--ink-soft);font-size:14px;">حوّلهم لـ</span>
     <select id="bulkAgent"></select>
     <button class="btn-bulk" id="bulkBtn" onclick="bulkAssign()">حوّل</button>
+    <button class="btn-bulk btn-bulk-labels" id="labelsBtn" onclick="printLabels(picked.slice(), this)" title="ملصقات ZR للطلبات المعلّمة: 4 في ورقة A4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/></svg> اطبع ملصقات ZR</button>
     <button class="btn-bulk-clear" onclick="clearPicks()">إلغاء الاختيار</button>
+    <div class="labels-info" id="labelsInfo"></div>
   </div>
 
   <!-- Orders table -->
@@ -1754,6 +1778,8 @@ function clearPicks() {
   if (all) all.checked = false;
   var boxes = document.querySelectorAll('#ordersBody input[type=checkbox]');
   for (var i = 0; i < boxes.length; i++) boxes[i].checked = false;
+  var info = document.getElementById('labelsInfo');
+  if (info) { info.textContent = ''; info.className = 'labels-info'; }
   updateBulkBar();
 }
 
@@ -1931,6 +1957,7 @@ function renderOrderDetail(order) {
       '<button class="btn-action btn-orderdz" id="btnOrderdz" onclick="sendToOrderDZ(' + order.orderNumber + ')">' + (order.externalId ? '&#x2705; <span class="sent-indicator">تم الإرسال</span>' : '&#x1f4de; إرسال إلى OrderDZ') + '</button>' +
       '<button class="btn-action btn-ecotrack" id="btnEcotrack" onclick="shipToEcotrack(' + order.orderNumber + ')" ' + (!['CONFIRMED','PROCESSING'].includes(order.status) ? 'disabled' : '') + '>&#x1f69a; إرسال إلى Ecotrack</button>' +
       '<button class="btn-action btn-zr" id="btnZr" onclick="shipToZr(' + order.orderNumber + ')" ' + (!['CONFIRMED','PROCESSING'].includes(order.status) || order.trackingCode ? 'disabled' : '') + '>&#x1f69a; إرسال إلى ZR</button>' +
+      '<button class="btn-action btn-label" id="btnLabel" onclick="printLabels([' + order.orderNumber + '], this)" ' + (order.trackingCode ? '' : 'disabled') + ' title="ملصق ZR جاهز للطباعة">' + PRINTER_ICON + ' اطبع الملصق</button>' +
       '<button class="btn-action btn-ship" onclick="updateStatus(' + order.orderNumber + ',\'SHIPPED\')" ' + (!['CONFIRMED','PROCESSING'].includes(order.status) ? 'disabled' : '') + '>تم الشحن (يدوي)</button>' +
       '<button class="btn-action btn-deliver" onclick="updateStatus(' + order.orderNumber + ',\'DELIVERED\')" ' + (order.status !== 'SHIPPED' ? 'disabled' : '') + '>تم التوصيل</button>' +
       '<button class="btn-action btn-cancel" onclick="updateStatus(' + order.orderNumber + ',\'CANCELLED\')" ' + (['DELIVERED','CANCELLED','RETURNED'].includes(order.status) ? 'disabled' : '') + '>إلغاء</button>' +
@@ -2150,6 +2177,95 @@ function shipToZr(orderNumber) {
       showToast('صار مشكل في الاتصال بالسيرفر', true);
       reset();
     });
+}
+
+// «اطبع الملصق(ات)»: ZR draws the labels itself — ONE page, 4 per A4 sheet, with
+// the barcode, the address and the cash to collect. We ask the store which of
+// these orders ZR has a parcel for, then open the page it gives back. Orders
+// that cannot have one (Ecotrack, not shipped yet) are listed with the reason.
+// Read-only: it creates no parcel and changes no order.
+var PRINTER_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/></svg>';
+
+function printLabels(orderNumbers, btn) {
+  if (!orderNumbers || !orderNumbers.length) { showToast('ما خترت حتى طلب', true); return; }
+  if (btn && btn.disabled) return;
+
+  // Open the tab NOW, inside the click: a tab opened after the answer arrives
+  // is blocked as a pop-up.
+  var tab = window.open('', '_blank');
+  if (tab) {
+    try {
+      tab.document.body.style.cssText = 'font-family:sans-serif;direction:rtl;padding:32px;';
+      tab.document.body.textContent = 'جاري تحضير الملصقات...';
+    } catch (e) {}
+  }
+
+  var original = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> جاري التحضير...'; }
+  var done = function() { if (btn) { btn.disabled = false; btn.innerHTML = original; } };
+  var inBar = !!(btn && btn.id === 'labelsBtn');
+
+  fetch(API + '/api/orders/labels', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Key': adminKey },
+    body: JSON.stringify({ orderNumbers: orderNumbers })
+  })
+    .then(function(r) { return r.json().then(function(d) { return { ok: r.ok, data: d }; }); })
+    .then(function(res) {
+      done();
+      var d = res.data || {};
+      var skipped = d.skipped || [];
+      var good = res.ok && d.success && typeof d.fileUrl === 'string' && d.fileUrl.indexOf('https://') === 0;
+      if (good) {
+        if (tab) tab.location.href = d.fileUrl;
+        showToast('جاهزين ' + d.labelled + ' ملصق' + (skipped.length ? ' · ' + skipped.length + ' ما تطبعوش' : ''));
+      } else {
+        if (tab) tab.close();
+        // One order from the pop-up: say WHY, not just "failed".
+        var why = (skipped.length === 1 && orderNumbers.length === 1) ? skipped[0].reason : '';
+        showToast(why || d.error || 'فشل تحضير الملصقات', true);
+      }
+      if (inBar) showLabelsInfo(good ? d.fileUrl : null, good ? d.labelled : 0, skipped, d.failed || []);
+    })
+    .catch(function() {
+      done();
+      if (tab) tab.close();
+      showToast('صار مشكل في الاتصال بالسيرفر', true);
+    });
+}
+
+// What the bulk bar shows after a print: the link (in case the tab was blocked
+// or closed), and every order that did NOT get a label, with why. Server text
+// goes in as text, never as markup.
+function showLabelsInfo(fileUrl, labelled, skipped, failed) {
+  var box = document.getElementById('labelsInfo');
+  if (!box) return;
+  box.textContent = '';
+  var line = function(text, cls) {
+    var el = document.createElement('div');
+    if (cls) el.className = cls;
+    el.textContent = text;
+    box.appendChild(el);
+    return el;
+  };
+  if (fileUrl) {
+    var head = line('جاهزين ' + labelled + ' ملصق (4 في ورقة A4، الرابط يخدم 24 ساعة) · ');
+    var a = document.createElement('a');
+    a.href = fileUrl;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = 'افتح الملصقات';
+    head.appendChild(a);
+  }
+  if (failed.length) {
+    line('ZR ما رسمش ملصق للطلبات: ' + failed.map(function(n) { return '#' + n; }).join(' ، '), 'labels-bad');
+  }
+  var show = skipped.slice(0, 8);
+  for (var i = 0; i < show.length; i++) {
+    line('#' + show[i].orderNumber + ' — ' + show[i].reason, 'labels-bad');
+  }
+  if (skipped.length > show.length) line('+ ' + (skipped.length - show.length) + ' طلبات أخرى ما تطبعوش', 'labels-bad');
+  box.className = 'labels-info open';
 }
 
 // ─── Helpers ────────────────────────────────────────────
