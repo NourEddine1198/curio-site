@@ -17,7 +17,9 @@
 <meta property="og:description" content="30 لوحة في 3 عوالم يركّبهم وليدك بيديه. مصنوع 100% في الجزائر · الدفع عند الاستلام.">
 <meta property="og:image" content="https://curiodz.com/products/rakibni/share.jpg">
 <meta property="og:url" content="https://curiodz.com/rakibni/">
-<link rel="preload" as="image" href="/products/rakibni/hero-900.webp" imagesrcset="/products/rakibni/hero-900.webp 900w, /products/rakibni/hero.webp 1200w" imagesizes="(min-width: 900px) 560px, 100vw">
+<!-- v2: the first slide is now a real photo (a child holds her finished Casbah), so the
+     preload follows it. It is still the page's LCP image. -->
+<link rel="preload" as="image" href="/products/rakibni/v2/hero-casbah-720.webp" imagesrcset="/products/rakibni/v2/hero-casbah-480.webp 480w, /products/rakibni/v2/hero-casbah-720.webp 720w, /products/rakibni/v2/hero-casbah-1080.webp 1080w" imagesizes="(min-width: 900px) 560px, 100vw" fetchpriority="high">
 
 <script>
 /* ===== THE SPLIT (runs before anything is drawn) =====
@@ -74,6 +76,10 @@
     else if(!known){st={t:TEST,v:(rand(1)[0]&1)?'B':'A',id:newId()};save(st);}
   }
   window.CURIO_RK=st;
+  /* PAGE VERSION (v2 draft, 2 Dec 2026). The layout changed (offers moved up),
+     so every visit and every drop-off report says which page it was. Today's
+     store ignores this field; see the v2 handover for what reads it. */
+  window.CURIO_PAGE='v2';
   var root=document.documentElement;
   root.setAttribute('data-offer','A');
   root.setAttribute('data-arm',st.v);
@@ -193,6 +199,31 @@
   @media(max-width:899px){
     .hero{padding-top:0;margin-top:-68px}
   }
+  /* v2 (2 Dec 2026): THE RED BUTTON ON A SHORT SCREEN. Inside the Facebook app
+     an iPhone shows about 660 px, and the button sat at 664-730 px: below the
+     edge, for the 92% who come from the app. So on a phone the picture gives
+     back exactly the height the screen lacks. It stays a full square while there
+     is room (390x844 looks as before) and only shrinks on a shorter screen.
+     svh = the screen height with the browser bars SHOWING, which does not move
+     while you scroll, so nothing jumps. --hero-rest is everything from the
+     bottom of the picture to the bottom of the button, plus a 16 px margin;
+     re-measure it if the logo, the promise or the price line ever change.
+     A phone that does not know svh keeps the square, as before. */
+  @media(max-width:899px){
+    .hero-grid{gap:12px}
+    .logo-h1{margin-top:6px}
+    .logo-h1 img{width:min(150px,40vw,18svh)}
+    .teaser{margin-top:10px}
+    .hero .order-btn{margin-top:12px}
+    @supports (height:100svh){
+      .hero-pic{aspect-ratio:auto;height:min(100vw,max(250px,calc(100svh - var(--hero-rest,316px))))}
+    }
+  }
+  /* Under ~375 px wide the promise line wraps to two lines (+31 px). */
+  @media(max-width:374px){.hero-pic{--hero-rest:348px}}
+  /* The family door adds its welcome note (+84 px, more where it wraps). */
+  :root[data-door="family"] .hero-pic{--hero-rest:400px}
+  @media(max-width:374px){:root[data-door="family"] .hero-pic{--hero-rest:460px}}
   @media(min-width:900px){
     .hero{padding:26px 0 50px}
     .hero-grid{grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:44px}
@@ -604,14 +635,22 @@
   @media(min-width:900px){.mbar{display:none}}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 
-  /* ===== the scrolling build in the how-it-works section - merged 16 Nov 2026 =========
-     Prefixed rk-* because the page already owns .world .tag .bar .cap. Reuses the page's
-     own .eyebrow .h2 .nos .fix .wrap .center, so the section cannot drift from the rest
-     of the page. Source of truth: products/sticker puzzle/scroll-demo/. ================= */
+  /* ===== how it works, v2 (2 Dec 2026): the lion clip =====
+     The pinned scroll-build is gone (its CSS went with it); the steps keep their
+     rules. The clip is a square that shrinks on a short screen so the section
+     stays about one screen tall: svh is the steady screen height, as in the hero. */
   .rk-how .wrap{text-align:center}
-  .rk-still .rk-pic{max-width:520px;margin:18px auto 0;aspect-ratio:1500/1313;border-radius:14px;
-    background:url('/products/rakibni/build/A02-Elephant/finished.webp') center/cover no-repeat;
-    box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  .lion{position:relative;width:min(100%,440px);aspect-ratio:1/1;margin:18px auto 0;
+    border-radius:16px;overflow:hidden;background:#2a241d;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  @supports (height:100svh){
+    .lion{width:min(100%,440px,max(260px,calc(100svh - 400px)))}
+  }
+  .lion video{width:100%;height:100%;object-fit:cover;display:block}
+  .lion-play{position:absolute;inset:0;margin:auto;width:66px;height:66px;border-radius:50%;
+    border:3px solid var(--ink);background:var(--red);color:#fff;display:grid;place-items:center;
+    box-shadow:4px 4px 0 var(--ink);cursor:pointer}
+  .lion-play[hidden]{display:none}
+  .lion-play svg{width:30px;height:30px;margin-inline-start:4px}
   .rk-steps{list-style:none;max-width:560px;margin:20px auto 0;display:grid;gap:10px;text-align:right}
   .rk-steps li{display:flex;gap:10px;align-items:baseline}
   .rk-steps li b{font-family:"Baloo Bhaijaan 2","Noto Sans Arabic",sans-serif;background:var(--bg);
@@ -619,61 +658,11 @@
     flex:none;font-size:.9rem}
   .rk-steps li span{font-weight:700}
   .rk-steps li small{display:block;font-weight:400;opacity:.72}
-  .rk-rail{position:relative}
-  .rk-stage{display:none;flex-direction:column;gap:10px}
-  .rk-head{text-align:center;padding:0 16px;flex:none}
-  .rk-field{position:relative;flex:1 1 auto;min-height:0;margin:0 auto;width:100%;max-width:1120px;padding:0 10px}
-  .rk-world{position:relative;margin:0 auto;transform-origin:0 0}
-  .rk-slab{position:absolute}
-  .rk-slab img{width:100%;height:100%;display:block}
-  .rk-board{border-radius:1.2%;overflow:hidden;box-shadow:0 10px 34px rgba(0,0,0,.45)}
-  .rk-paper{border-radius:1.2%;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.38)}
-  .rk-piece{position:absolute;transform-origin:50% 50%;will-change:transform}
-  .rk-piece img{width:100%;height:100%}
-  .rk-tag{position:absolute;font-weight:800;font-size:12px;background:var(--bg);color:var(--ink);
-    border-radius:999px;padding:2px 10px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-  .rk-caps{flex:none;text-align:center;padding:0 18px;min-height:4.4em;position:relative}
-  .rk-cap{font-family:"Baloo Bhaijaan 2","Noto Sans Arabic",sans-serif;font-weight:800;
-    font-size:clamp(1rem,3.4vw,1.35rem);line-height:1.35;max-width:620px;margin:0 auto;color:var(--bg)}
-  .rk-cap small{display:block;font-family:"Noto Sans Arabic",sans-serif;font-weight:500;
-    font-size:.78em;opacity:.72;margin-top:4px}
-  .rk-cap .nos{margin-top:10px}
-  .rk-cap .nos span{padding:1px 11px;font-size:.76rem}
-  .rk-bar{position:absolute;top:0;right:0;height:3px;width:100%;background:var(--amber,#F7B318);
-    z-index:4;transform:scaleX(0);transform-origin:100% 50%;will-change:transform}
-  .rk-tick{position:absolute;top:0;width:2px;height:7px;background:var(--bg);opacity:.5;z-index:5;
-    border-radius:0 0 2px 2px}
-  .rk-skip{position:absolute;z-index:4;left:12px;bottom:10px;width:40px;height:40px;border-radius:50%;
-    border:2px solid rgba(251,246,236,.38);background:rgba(22,19,16,.45);color:var(--bg);
-    display:none;place-items:center;cursor:pointer;backdrop-filter:blur(4px)}
-  .rk-skip svg{width:18px;height:18px}
-
-  /* The still version IS the section until the script says otherwise, so a phone with no
-     JavaScript still gets the whole idea. .rk-on is added by build.js once it takes over.
-     Order matters: this pair must come AFTER .rk-stage{display:none} above. */
-  .rk-on .rk-still{display:none}
-  .rk-on .rk-how{padding:0}
-  /* The pinned stage must sit BETWEEN the sticky header and the floating order bar.
-     Pin it at 0 and the heading hides behind the header; let it run to 100svh and the
-     captions hide behind the order bar. Both heights change with the viewport, so they
-     are measured live into --rk-top / --rk-bot by the small script at the end of body.
-     The fallbacks here are what a phone gets for the one frame before that runs. */
-  .rk-on .rk-stage{display:flex;position:sticky;top:var(--rk-top,68px);
-    height:calc(100svh - var(--rk-top,68px));justify-content:center;
-    padding:6px 0 var(--rk-bot,90px)}
-  .rk-on .rk-caps{min-height:5.4em}
-  .rk-on .rk-cap{position:absolute;inset:0 auto auto 0;width:100%;opacity:0;will-change:transform,opacity}
-  .rk-on .rk-world{position:absolute;left:0;top:0;margin:0}
-  .rk-on .rk-field{overflow:hidden;padding:0}
-  .rk-on .rk-skip{display:grid}
-
-  /* Asked the phone for less motion? Back to the still version, even if the setting
-     changes after the script has already started. */
-  @media (prefers-reduced-motion: reduce){
-    .rk-on .rk-stage{display:none}
-    .rk-on .rk-still{display:block}
-    .rk-on .rk-how{padding:clamp(40px,6vw,70px) 0}
-  }
+  .rk-how .rk-steps{margin-top:16px}
+  .rk-how .nos{margin-top:16px}
+  /* The offers now sit right above the worlds block, and both are cream: an ink
+     rule keeps them two sections instead of one long one. */
+  .v2-sep{border-top:3px solid var(--ink)}
 </style>
 
 <!-- Meta Pixel (base + PageView; Purchase fires once on order success).
@@ -710,14 +699,23 @@ fbq('track', 'PageView');
 <section class="hero" id="top">
   <div class="wrap hero-grid">
     <div class="hero-pic">
-      <!-- ⚠ SLIDES 2-4 ARE PLACEHOLDERS: the AI scenes, so they carry the
-           same model-drawn Arabic. They go when the families shoot happens.
-           Slide 1 keeps its srcset and fetchpriority - it is the LCP image. -->
+      <!-- v2 (2 Dec 2026): THE AI PLACEHOLDERS ARE GONE. Three real photos
+           from the 1 Dec shoot (products/sticker puzzle/rakebni-product-photos)
+           and the bags picture, which is real print artwork, not AI:
+             1. #38 a girl holds her finished Casbah - the result, in a child's hands
+             2. the three bags and three boards - what you buy (the offer)
+             3. #71 two small hands placing a piece, numbers in view - how
+             4. #40 a boy presses his police car onto his wardrobe - the pride
+           Slide 1 carries the srcset and fetchpriority: it is the LCP image.
+           Each photo is a square; on a short phone the frame trims a little
+           off the top and bottom (object-fit), never the sides.
+           Alt texts reuse the page's own words (the old slides' alts and the
+           step «وكي يكمّل، يعلقها فالحيط»). -->
       <div class="gtrack" id="rk-gtrack">
-        <div class="gslide"><img src="/products/rakibni/hero-900.webp" srcset="/products/rakibni/hero-900.webp 900w, /products/rakibni/hero.webp 1200w" sizes="(min-width: 900px) 560px, 100vw" width="900" height="900" alt="ركّبني: الأكياس الثلاثة (عالم الجزائر، عالم الحيوانات، عالم المركبات) وثلاث لوحات مركّبين" fetchpriority="high"></div>
-        <div class="gslide"><img src="/products/rakibni/hero/g2.webp" width="880" height="587" loading="eager" fetchpriority="low" decoding="async" alt="وليدك يكمّل اللوحة"></div>
-        <div class="gslide"><img src="/products/rakibni/hero/g3.webp" width="880" height="587" loading="eager" fetchpriority="low" decoding="async" alt="يركّب وحدو"></div>
-        <div class="gslide"><img src="/products/rakibni/hero/g4.webp" width="880" height="587" loading="eager" fetchpriority="low" decoding="async" alt="كادو فالدار"></div>
+        <div class="gslide"><img src="/products/rakibni/v2/hero-casbah-720.webp" srcset="/products/rakibni/v2/hero-casbah-480.webp 480w, /products/rakibni/v2/hero-casbah-720.webp 720w, /products/rakibni/v2/hero-casbah-1080.webp 1080w" sizes="(min-width: 900px) 560px, 100vw" width="1080" height="1080" alt="وليدك يكمّل اللوحة" fetchpriority="high"></div>
+        <div class="gslide"><img src="/products/rakibni/hero-900.webp" srcset="/products/rakibni/hero-900.webp 900w, /products/rakibni/hero.webp 1200w" sizes="(min-width: 900px) 560px, 100vw" width="900" height="900" loading="eager" fetchpriority="low" decoding="async" alt="ركّبني: الأكياس الثلاثة (عالم الجزائر، عالم الحيوانات، عالم المركبات) وثلاث لوحات مركّبين"></div>
+        <div class="gslide"><img src="/products/rakibni/v2/hero-hands-720.webp" srcset="/products/rakibni/v2/hero-hands-480.webp 480w, /products/rakibni/v2/hero-hands-720.webp 720w, /products/rakibni/v2/hero-hands-1080.webp 1080w" sizes="(min-width: 900px) 560px, 100vw" width="1080" height="1080" loading="eager" fetchpriority="low" decoding="async" alt="يركّب وحدو"></div>
+        <div class="gslide"><img src="/products/rakibni/v2/hero-wall-720.webp" srcset="/products/rakibni/v2/hero-wall-480.webp 480w, /products/rakibni/v2/hero-wall-720.webp 720w, /products/rakibni/v2/hero-wall-900.webp 900w" sizes="(min-width: 900px) 560px, 100vw" width="900" height="900" loading="eager" fetchpriority="low" decoding="async" alt="وكي يكمّل، يعلقها فالحيط"></div>
       </div>
       <div class="glines" id="rk-glines" aria-hidden="true"><i class="gline on"></i><i class="gline"></i><i class="gline"></i><i class="gline"></i></div>
       <!-- The ads say "a launch offer is waiting on the site": name it on the first screen. -->
@@ -774,221 +772,53 @@ fbq('track', 'PageView');
   </div>
 </section>
 
-<!-- ===== HOW IT WORKS - the scrolling build =====
-     The reader scrolls, the section holds still, and the 17 real printed pieces of the
-     Elephant leave the sticker sheet and land on their numbers. Built from the actual
-     print files: every size on screen is derived from build/A02-Elephant/pieces.js, so a
-     piece is exactly the size of its hole while it is still on the paper. That is the
-     whole promise of the product, and it is why this replaced three photographs and a video.
-
-     Before the script runs - and for anyone whose phone asks for less motion - what shows
-     is the still version below: the finished picture and all three steps in words. Nothing
-     is hidden from them.
-
-     Everything is namespaced rk-* ON PURPOSE. The page already uses .world (the 3 worlds),
-     .tag (the offer chips), .bar and .cap, and an unprefixed merge would have broken them.
-     The ids are rk-* too; build.js adds the prefix in one place when it looks them up.
-
-     To swap the Elephant for another board: products/sticker puzzle/scroll-demo/HANDOVER.md
-     section 1b. One command, two minutes, two lines here. Keep it under ~25 pieces - past
-     that the eye stops following a piece and starts watching weather. -->
+<!-- ===== HOW IT WORKS - v2: his lion, his hands (2 Dec 2026) =====
+     WAS: a pinned scroll-build of the Elephant that held the page still for 2.8
+     phone screens. On 1 Dec, 47 of the 79 visitors who entered it (59%) left
+     inside it, and the offers sat about 7 screens down. Nounouti asked for his
+     lion timelapse instead: real hands, real stickers, about one screen.
+     THE CLIP (/products/rakibni/v2/lion-build.mp4) is a 13.2 s web cut of the
+     approved «rush + freeze» final, timelapse-final/HQ-stacked/lion/
+     C_rush_freeze_25s_STACKED.mp4: its first 5 s as made (hands peel and place),
+     the middle 16 s at 4x, the last 4 s as made (the finished lion), then a
+     0.5 s fade back to the first frame, so the loop has no jump. Square crop of
+     the same framing, 720 px, H.264, muted, faststart, 1.28 MB.
+     It loads only once the page has finished loading and the section is near
+     the screen, and plays only while on screen. A phone that asks for less
+     motion - or blocks autoplay (iPhone low-power mode) - gets the finished lion
+     as a still with a play button.
+     The eyebrow, the headline and the three steps are the old section's own
+     words, unchanged. The scroll-build files (build/, build.js, pieces.js) are
+     left on disk, unused, so v1 can come back with a revert. -->
 <section class="block ink halftone wavetop rk-how" id="how">
-  <div class="rk-still">
-    <div class="wrap center">
-      <span class="eyebrow">كيفاش تتلعب؟</span>
-      <h2 class="h2">ساهلة: يتبع الأرقام ويستمتع!</h2>
-      <div class="rk-pic" role="img" aria-label="لوحة الفيل كاملة بعد ما تركّبت"></div>
-      <ol class="rk-steps">
+  <div class="wrap center">
+    <span class="eyebrow">كيفاش تتلعب؟</span>
+    <h2 class="h2">ساهلة: يتبع الأرقام ويستمتع!</h2>
+    <div class="lion" id="lion">
+      <video id="lion-v" muted loop playsinline preload="none" width="720" height="720"
+             poster="/products/rakibni/v2/lion-poster-720.webp" aria-label="قطعة بقطعة… تبدا تبان اللوحة"></video>
+      <!-- ⛔ «شغّل الفيديو» is NEW wording (read by screen readers only).
+           Passed through the darija check; not yet approved by him. -->
+      <button class="lion-play" id="lion-play" type="button" aria-label="شغّل الفيديو" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+      </button>
+    </div>
+    <ol class="rk-steps">
         <li><b>1</b><span>يقلّع القطعة<small>كل قطعة مكتوبة قدامها رقمها.</small></span></li>
         <li><b>2</b><span>يلقى رقمها في اللوحة<small>ويركّبها في بلاصتها، وحدو.</small></span></li>
         <li><b>3</b><span>قطعة بقطعة… تبدا تبان اللوحة<small>وكي يكمّل، يعلقها فالحيط.</small></span></li>
       </ol>
-      <div class="nos"><span>بلا لصقة</span><span>بلا مقص</span><span>بلا بطارية</span><span>بلا شاشة</span></div>
-    </div>
-  </div>
-  <div class="rk-rail" id="rk-rail">
-    <div class="rk-stage" id="rk-stage">
-      <div class="rk-bar" id="rk-bar"></div>
-      <button class="rk-skip" id="rk-skip" type="button" aria-label="تخطّى الحركة">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-      </button>
-
-      <div class="rk-head">
-        <span class="eyebrow">كيفاش تتلعب؟</span>
-        <h2 class="h2">ساهلة: يتبع الأرقام ويستمتع!</h2>
-      </div>
-
-      <div class="rk-field" id="rk-field">
-        <div class="rk-world" id="rk-world">
-          <div class="rk-slab rk-paper" id="rk-paper"><img id="rk-paperImg" alt="ورقة القطع: كل قطعة مكتوبة قدامها رقمها" decoding="async"></div>
-          <div class="rk-slab rk-board" id="rk-board"><img id="rk-boardImg" alt="اللوحة بالأرقام: كل بلاصة فيها رقم" decoding="async"></div>
-          <div id="rk-pieces"></div>
-          <div class="rk-tag" id="rk-tagPaper">ورقة القطع</div>
-          <div class="rk-tag" id="rk-tagBoard">اللوحة</div>
-        </div>
-      </div>
-
-      <div class="rk-caps" id="rk-caps">
-        <div class="rk-cap" data-cap="0">كل قطعة مكتوبة قدامها رقمها<small>وكل بلاصة في اللوحة فيها رقم</small></div>
-        <div class="rk-cap" data-cap="1">يلقى رقمها في اللوحة<small>ويركّبها في بلاصتها، وحدو.</small></div>
-        <div class="rk-cap" data-cap="2">قطعة بقطعة… تبدا تبان اللوحة</div>
-        <div class="rk-cap" data-cap="3">وكي يكمّل، يعلقها فالحيط
-          <span class="nos"><span>بلا لصقة</span><span>بلا مقص</span><span>بلا بطارية</span><span>بلا شاشة</span></span>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ===== THE 3 WORLDS ===== -->
-<section class="block" id="worlds">
-  <div class="wrap">
-    <div class="center">
-      <span class="eyebrow">3 عوالم · 30 لوحة</span>
-      <h2 class="h2">اختار عالم وشوفو يتركّب</h2>
-      <!-- The old line said every picture is harder than the one before it.
-           Read from the print files that is not true in the vehicles world
-           (level 5 is 32 pieces, level 4 is 40), so this says the same
-           thing without making a claim per step. -->
-      <p class="sub">كل عالم فيه 10 لوحات، 10 مستويات من الساهلة للصعيبة.</p>
-    </div>
-    <div class="rkw" id="rkw"></div>
-  </div>
-</section>
-
-<!-- ===== WHY (the pillars) ===== -->
-<section class="block blue halftone wavetop" id="why">
-  <div class="wrap">
-    <div class="center">
-      <span class="eyebrow">علاش ركّبني؟</span>
-      <h2 class="h2">يلعب بيديه… ويموت بالفرحة كل ما يكمل وحدة!</h2>
-    </div>
-    <!-- ⚠ THE FOUR PHOTOGRAPHS ARE AI PLACEHOLDERS (17 Nov).
-         Made in ChatGPT from our own product references. The scenes are
-         right and the product is close, but the Arabic printed on the
-         cards and on the pouch is model-drawn and does NOT say what our
-         print says. It is unreadable at card size, wrong under a zoom.
-         Replace all four with real photographs from the families shoot.
-         Every WORD below was already on the page before this change. -->
-    <!-- DECIDED 17 Nov, his call: the UNESCO fact stays OFF the page.
-         «فيهم 3 مسجّلين في التراث العالمي (اليونسكو)» used to end card 3 and
-         went with that card’s body line. It is now said nowhere a visitor
-         can read it, and that is deliberate - not an oversight, do not put
-         it back without asking him. (It does not belong in the box list
-         either: that describes every box, and the landmarks are the Algeria
-         world only.) -->
-    <div class="why">
-      <div class="card star why-big">
-        <img src="/products/rakibni/why-1-done.webp" width="880" height="587"
-             loading="lazy" decoding="async" alt="ماما شوفي">
-        <div class="card-t">
-          <h3>يكمّلها… ويجي يجري: «ماما شوفي!»</h3>
-          <p>لوحة حقيقية وشابة، يركّبها هو بيديه، اللوحة تخرج مليحة كل خطرة.</p>
-        </div>
-      </div>
-      <div class="card mini">
-        <img src="/products/rakibni/why-2-alone.webp" width="880" height="587"
-             loading="lazy" decoding="async" alt="تعاونو فالتركيز وحدو">
-        <div class="card-t">
-          <h3>تعاونو فالتركيز وحدو… وانتي تتنفسي شوية 😂</h3>
-        </div>
-      </div>
-      <div class="card mini">
-        <img src="/products/rakibni/why-3-algeria.webp" width="880" height="587"
-             loading="lazy" decoding="async" alt="يتعلم ويعرف بلادو، 10 معالم من كل الجزائر">
-        <div class="card-t">
-          <h3>يتعلم ويعرف بلادو، 10 معالم من كل الجزائر</h3>
-        </div>
-      </div>
-      <div class="card mini">
-        <img src="/products/rakibni/why-4-gift.webp" width="880" height="587"
-             loading="lazy" decoding="async" alt="كادو يفرّح الطفل">
-        <div class="card-t">
-          <h3>كادو يفرّح الطفل… ويشرّف اللي جابو</h3>
-        </div>
-      </div>
-    </div>
-    <!-- ⛔ THE ROOM WALL (22 Nov, his pick: option E of five).
-         TWO THINGS HERE ARE NOT HIS YET.
-
-         1. THE PICTURE is a stand-in, built in code from our own thirty
-            finished illustrations - nine of them, hung the way a child hangs
-            things. It is NOT an AI photograph: every picture on it is our real
-            printed artwork, so nothing on it is invented and no Arabic on it is
-            model-drawn. It goes when the real one is shot.
-            ⚠ The real one is H08's first wide frame, which the shoot plan
-            already has. But H08 budgets THREE finished boards and this shows
-            NINE - 295 pieces of assembly before the camera rolls, against 87
-            for three. That gap is a decision for him, not a detail.
-
-         2. THE WORDS are mine and he has not approved them. Tap «صلّح النص»
-            on the page and send the replacements. -->
-    <div class="wallband">
-      <img src="/products/rakibni/why-5-wall.webp" width="1600" height="750"
-           loading="lazy" decoding="async"
-           alt="حيط معمّر باللوحات لي ركّبهم بيديه">
-      <p class="wl"><b>كل وحدة يكمّلها… متترماش ❌</b>
-        <span>تولي كادر ويزين بيها الدار كامل</span></p>
-    </div>
-  </div>
-</section>
-
-<script>
-/* The hero gallery. Same behaviour as the Roubla page, with its numbers read
-   off the live site: scroll-snap, line indicators, auto-advance every 3800 ms,
-   and the timer dies the moment a finger touches it so it never fights the
-   customer. RTL tracks report scrollLeft negative in Chrome, hence the abs()
-   and the direction carried from wherever the track already is. */
-(function(){
-  var track = document.getElementById('rk-gtrack');
-  var box = document.getElementById('rk-glines');
-  if (!track || !box) return;
-  var lines = [].slice.call(box.children);
-  function upd(){
-    var i = Math.round(Math.abs(track.scrollLeft) / track.clientWidth);
-    i = Math.min(Math.max(i, 0), lines.length - 1);
-    for (var n = 0; n < lines.length; n++) lines[n].classList.toggle('on', n === i);
-  }
-  /* upd() runs straight off the scroll event. It is four classList toggles -
-     cheaper than the rAF bookkeeping - and it keeps the indicators working
-     even where rAF is throttled (a background tab, a hidden window). */
-  track.addEventListener('scroll', upd, {passive:true});
-  var auto = setInterval(function(){
-    if (document.hidden) return;
-    var i = Math.round(Math.abs(track.scrollLeft) / track.clientWidth);
-    var n = (i + 1) % lines.length;
-    var dir = track.scrollLeft <= 0 ? -1 : 1;
-    track.scrollTo({left: dir * n * track.clientWidth, behavior: 'smooth'});
-  }, 3800);
-  track.addEventListener('pointerdown', function(){ clearInterval(auto); });
-})();
-</script>
-
-
-
-<!-- ===== GIFT (full set only) ===== -->
-<section class="block gold halftone wavetop" id="gift">
-  <div class="wrap center">
-    <span class="eyebrow">هدية مع المجموعة الكاملة</span>
-    <h2 class="h2">6 ألعاب مصغرة 🎁</h2>
-    <!-- ⛔ Every Arabic word below is MINE and NOT approved by Nounouti. The two
-         game names especially: the print files name those sheets only in French
-         ("Cherche et trouve"), so I had to coin them. Replace before launch.
-         The FACTS are from bonus-sheets/SEND TO PRINTER/LISEZ-MOI - README.txt:
-         300 g coated card + gloss lamination, 240x210 mm, front only. -->
-    <!-- ⛔ «ماركير تاع التابلو» is here on purpose. No pen goes in the box
-         (his call, 17 Nov), and we now promise write-and-wipe. Without this
-         line a parent uses a biro, it does not come off the lamination, and
-         the product looks broken. Do not remove it without putting a pen in
-         the box. ⛔ The wording is mine and not yet approved. -->
-    <p class="sub">اكتب، امسح، وعاود العب</p>
-    <p class="sub" style="font-size:.95rem;margin-top:6px">زوج متاهات، زوج «حوس ولقى»، وزوج «اكتشف الفروق السبعة»</p>
-    <p class="gift-only">يجيو غير مع المجموعة الكاملة.</p>
-    <div class="gifts" id="gift-strip"></div>
+    <div class="nos"><span>بلا لصقة</span><span>بلا مقص</span><span>بلا بطارية</span><span>بلا شاشة</span></div>
   </div>
 </section>
 
 <!-- ===== ORDER ===== -->
+<!-- v2 (2 Dec 2026): MOVED UP, from after «gift» to right after «how it works».
+     On 1 Dec only 18% of new ad visitors reached the offers, which sat about
+     7 phone screens down; of those who did, 15% ordered. The cards, the form
+     and the full set pre-selected are exactly as before - only the place moved.
+     Worlds, why, gift, the questions and the box now follow below it.
+     ⛔ No reassurance or trust line was added here: his explicit instruction. -->
 <section class="block order-sec" id="order">
   <div class="wrap narrow">
     <div class="center">
@@ -1169,6 +999,155 @@ fbq('track', 'PageView');
     </div>
   </div>
 </section>
+
+<!-- ===== THE 3 WORLDS ===== -->
+<section class="block v2-sep" id="worlds">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">3 عوالم · 30 لوحة</span>
+      <h2 class="h2">اختار عالم وشوفو يتركّب</h2>
+      <!-- The old line said every picture is harder than the one before it.
+           Read from the print files that is not true in the vehicles world
+           (level 5 is 32 pieces, level 4 is 40), so this says the same
+           thing without making a claim per step. -->
+      <p class="sub">كل عالم فيه 10 لوحات، 10 مستويات من الساهلة للصعيبة.</p>
+    </div>
+    <div class="rkw" id="rkw"></div>
+  </div>
+</section>
+
+<!-- ===== WHY (the pillars) ===== -->
+<section class="block blue halftone wavetop" id="why">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">علاش ركّبني؟</span>
+      <h2 class="h2">يلعب بيديه… ويموت بالفرحة كل ما يكمل وحدة!</h2>
+    </div>
+    <!-- ⚠ THE FOUR PHOTOGRAPHS ARE AI PLACEHOLDERS (17 Nov).
+         Made in ChatGPT from our own product references. The scenes are
+         right and the product is close, but the Arabic printed on the
+         cards and on the pouch is model-drawn and does NOT say what our
+         print says. It is unreadable at card size, wrong under a zoom.
+         Replace all four with real photographs from the families shoot.
+         Every WORD below was already on the page before this change. -->
+    <!-- DECIDED 17 Nov, his call: the UNESCO fact stays OFF the page.
+         «فيهم 3 مسجّلين في التراث العالمي (اليونسكو)» used to end card 3 and
+         went with that card’s body line. It is now said nowhere a visitor
+         can read it, and that is deliberate - not an oversight, do not put
+         it back without asking him. (It does not belong in the box list
+         either: that describes every box, and the landmarks are the Algeria
+         world only.) -->
+    <div class="why">
+      <div class="card star why-big">
+        <img src="/products/rakibni/why-1-done.webp" width="880" height="587"
+             loading="lazy" decoding="async" alt="ماما شوفي">
+        <div class="card-t">
+          <h3>يكمّلها… ويجي يجري: «ماما شوفي!»</h3>
+          <p>لوحة حقيقية وشابة، يركّبها هو بيديه، اللوحة تخرج مليحة كل خطرة.</p>
+        </div>
+      </div>
+      <div class="card mini">
+        <img src="/products/rakibni/why-2-alone.webp" width="880" height="587"
+             loading="lazy" decoding="async" alt="تعاونو فالتركيز وحدو">
+        <div class="card-t">
+          <h3>تعاونو فالتركيز وحدو… وانتي تتنفسي شوية 😂</h3>
+        </div>
+      </div>
+      <div class="card mini">
+        <img src="/products/rakibni/why-3-algeria.webp" width="880" height="587"
+             loading="lazy" decoding="async" alt="يتعلم ويعرف بلادو، 10 معالم من كل الجزائر">
+        <div class="card-t">
+          <h3>يتعلم ويعرف بلادو، 10 معالم من كل الجزائر</h3>
+        </div>
+      </div>
+      <div class="card mini">
+        <img src="/products/rakibni/why-4-gift.webp" width="880" height="587"
+             loading="lazy" decoding="async" alt="كادو يفرّح الطفل">
+        <div class="card-t">
+          <h3>كادو يفرّح الطفل… ويشرّف اللي جابو</h3>
+        </div>
+      </div>
+    </div>
+    <!-- ⛔ THE ROOM WALL (22 Nov, his pick: option E of five).
+         TWO THINGS HERE ARE NOT HIS YET.
+
+         1. THE PICTURE is a stand-in, built in code from our own thirty
+            finished illustrations - nine of them, hung the way a child hangs
+            things. It is NOT an AI photograph: every picture on it is our real
+            printed artwork, so nothing on it is invented and no Arabic on it is
+            model-drawn. It goes when the real one is shot.
+            ⚠ The real one is H08's first wide frame, which the shoot plan
+            already has. But H08 budgets THREE finished boards and this shows
+            NINE - 295 pieces of assembly before the camera rolls, against 87
+            for three. That gap is a decision for him, not a detail.
+
+         2. THE WORDS are mine and he has not approved them. Tap «صلّح النص»
+            on the page and send the replacements. -->
+    <div class="wallband">
+      <img src="/products/rakibni/why-5-wall.webp" width="1600" height="750"
+           loading="lazy" decoding="async"
+           alt="حيط معمّر باللوحات لي ركّبهم بيديه">
+      <p class="wl"><b>كل وحدة يكمّلها… متترماش ❌</b>
+        <span>تولي كادر ويزين بيها الدار كامل</span></p>
+    </div>
+  </div>
+</section>
+
+<script>
+/* The hero gallery. Same behaviour as the Roubla page, with its numbers read
+   off the live site: scroll-snap, line indicators, auto-advance every 3800 ms,
+   and the timer dies the moment a finger touches it so it never fights the
+   customer. RTL tracks report scrollLeft negative in Chrome, hence the abs()
+   and the direction carried from wherever the track already is. */
+(function(){
+  var track = document.getElementById('rk-gtrack');
+  var box = document.getElementById('rk-glines');
+  if (!track || !box) return;
+  var lines = [].slice.call(box.children);
+  function upd(){
+    var i = Math.round(Math.abs(track.scrollLeft) / track.clientWidth);
+    i = Math.min(Math.max(i, 0), lines.length - 1);
+    for (var n = 0; n < lines.length; n++) lines[n].classList.toggle('on', n === i);
+  }
+  /* upd() runs straight off the scroll event. It is four classList toggles -
+     cheaper than the rAF bookkeeping - and it keeps the indicators working
+     even where rAF is throttled (a background tab, a hidden window). */
+  track.addEventListener('scroll', upd, {passive:true});
+  var auto = setInterval(function(){
+    if (document.hidden) return;
+    var i = Math.round(Math.abs(track.scrollLeft) / track.clientWidth);
+    var n = (i + 1) % lines.length;
+    var dir = track.scrollLeft <= 0 ? -1 : 1;
+    track.scrollTo({left: dir * n * track.clientWidth, behavior: 'smooth'});
+  }, 3800);
+  track.addEventListener('pointerdown', function(){ clearInterval(auto); });
+})();
+</script>
+
+
+
+<!-- ===== GIFT (full set only) ===== -->
+<section class="block gold halftone wavetop" id="gift">
+  <div class="wrap center">
+    <span class="eyebrow">هدية مع المجموعة الكاملة</span>
+    <h2 class="h2">6 ألعاب مصغرة 🎁</h2>
+    <!-- ⛔ Every Arabic word below is MINE and NOT approved by Nounouti. The two
+         game names especially: the print files name those sheets only in French
+         ("Cherche et trouve"), so I had to coin them. Replace before launch.
+         The FACTS are from bonus-sheets/SEND TO PRINTER/LISEZ-MOI - README.txt:
+         300 g coated card + gloss lamination, 240x210 mm, front only. -->
+    <!-- ⛔ «ماركير تاع التابلو» is here on purpose. No pen goes in the box
+         (his call, 17 Nov), and we now promise write-and-wipe. Without this
+         line a parent uses a biro, it does not come off the lamination, and
+         the product looks broken. Do not remove it without putting a pen in
+         the box. ⛔ The wording is mine and not yet approved. -->
+    <p class="sub">اكتب، امسح، وعاود العب</p>
+    <p class="sub" style="font-size:.95rem;margin-top:6px">زوج متاهات، زوج «حوس ولقى»، وزوج «اكتشف الفروق السبعة»</p>
+    <p class="gift-only">يجيو غير مع المجموعة الكاملة.</p>
+    <div class="gifts" id="gift-strip"></div>
+  </div>
+</section>
+
 
 <!-- ===== FAQ ===== -->
 <section class="block green halftone wavetop" id="faq">
@@ -1513,7 +1492,8 @@ fbq('track', 'PageView');
   /* ===== count this visitor (once per page load; the store dedupes by browser) ===== */
   document.addEventListener('DOMContentLoaded', function(){
     if(!COUNTED || !RK.id) return;
-    var body = {test:RK.t, variant:RK.v, visitorId:RK.id, landing:location.pathname};
+    // pv = which layout this visitor saw (v2: offers right after «how it works»).
+    var body = {test:RK.t, variant:RK.v, visitorId:RK.id, landing:location.pathname, pv:window.CURIO_PAGE || 'v1'};
     try{ var src = window.curioSource ? window.curioSource() : {}; ['utm_source','utm_campaign','utm_content','referrer'].forEach(function(k){ if(src[k]) body[k]=src[k]; }); }catch(e){}
     try{ fetch(API+'/api/split/visit', {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(body), keepalive:true, credentials:'omit'}).catch(function(){}); }catch(e){}
   });
@@ -1647,6 +1627,39 @@ fbq('track', 'PageView');
   paintChips(); paintPrices(); select('set'); setDelivery('home');
 })();
 </script>
+<!-- ===== THE LION CLIP (v2, 2 Dec 2026) =====
+     Nothing is fetched before the page has finished loading (the hero photo
+     comes first), then the clip loads once «how it works» is near the screen,
+     plays while it is on screen and pauses when it leaves. Less motion asked
+     for, or autoplay refused: the finished lion stays as a still and the red
+     button plays it. Its own <script>: if it ever breaks, it breaks alone. -->
+<script>
+(function(){
+  'use strict';
+  try{
+    var box = document.getElementById('lion'), v = document.getElementById('lion-v'), btn = document.getElementById('lion-play');
+    if(!box || !v || !btn) return;
+    var SRC = '/products/rakibni/v2/lion-build.mp4';
+    var calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var want = !calm, loaded = false;
+    v.muted = true;
+    function still(){ btn.hidden = false; }
+    function play(){
+      if(!loaded){ loaded = true; v.src = SRC; }
+      var p = v.play(); if(p && p.catch) p.catch(function(){ want = false; still(); });
+    }
+    btn.addEventListener('click', function(){ want = true; btn.hidden = true; play(); });
+    if(calm) still();
+    function watch(){
+      if(!('IntersectionObserver' in window)){ if(want) play(); return; }
+      new IntersectionObserver(function(es){
+        if(es[0].isIntersecting){ if(want) play(); } else if(loaded) v.pause();
+      }, {rootMargin:'150px 0px'}).observe(box);
+    }
+    if(document.readyState === 'complete') watch(); else addEventListener('load', watch);
+  }catch(e){}
+})();
+</script>
 <!-- ===== WHERE PEOPLE STOP (added 30 Nov 2026) =====
      Tells the store how far down this page each counted visitor gets, so /split
      can show the drop-off per version (A/B) and per ad. It is its own <script>
@@ -1683,7 +1696,7 @@ fbq('track', 'PageView');
       sentJson = json;
       try{
         fetch(API+'/api/split/step', {method:'POST', headers:{'Content-Type':'text/plain'}, credentials:'omit', keepalive:true,
-          body:JSON.stringify({test:RK.t, variant:RK.v, visitorId:RK.id, s:S})})
+          body:JSON.stringify({test:RK.t, variant:RK.v, visitorId:RK.id, pv:window.CURIO_PAGE || 'v1', s:S})})
           .then(function(r){
             // 202 = the visitor counter has not made this visitor's row yet: once more, a bit later.
             if(r.status === 202 && !retried){ retried = true; sentJson = ''; setTimeout(send, 4000); }
@@ -1712,7 +1725,13 @@ fbq('track', 'PageView');
 
     /* how far down: a section counts once it fills 30% of the screen (or all
        of it is on screen, if it is shorter than that) */
-    var SECS = ['top','how','worlds','why','gift','order','faq','box'], deepest = 0, ticking = false;
+    /* v2: THE PAGE ORDER CHANGED - the offers now come third. This list must
+       always read top to bottom, because "deepest" only ever goes down it.
+       ⛔ The store keeps the furthest section by ITS OWN list
+       (PAGE_SECTIONS in curio-store src/lib/split-guard.ts, still v1's order:
+       top how worlds why gift order faq box), so before v2 goes live the store
+       must read this order for visits tagged pv:'v2' - see the v2 handover. */
+    var SECS = ['top','how','order','worlds','why','gift','faq','box'], deepest = 0, ticking = false;
     function onScreen(el){
       var h = window.innerHeight || document.documentElement.clientHeight;
       if(!el || !h) return false;
@@ -1791,33 +1810,6 @@ fbq('track', 'PageView');
   }catch(e){}
 })();
 </script>
-<!-- The page furniture the prototype never had. The header is sticky and the order bar
-     floats over the bottom, so the pinned stage is squeezed to the gap between them.
-     Measured rather than guessed: both change height between a phone and a desktop, and
-     the order bar only appears once the reader is past the hero. -->
-<script>
-(function () {
-  if (!document.getElementById('rk-stage')) return;
-  var hdr = document.querySelector('header'), bar = document.getElementById('mbar');
-  function px(el, prop) { return parseFloat(getComputedStyle(el)[prop]) || 0; }
-  function fit() {
-    var top = hdr ? Math.round(px(hdr, 'top') + hdr.offsetHeight + 6) : 10;
-    var bot = bar ? Math.round(px(bar, 'bottom') + bar.offsetHeight + 8) : 12;
-    var r = document.documentElement.style;
-    r.setProperty('--rk-top', top + 'px');
-    r.setProperty('--rk-bot', bot + 'px');
-  }
-  fit();
-  addEventListener('resize', fit);
-  addEventListener('orientationchange', function () { setTimeout(fit, 220); });
-})();
-</script>
-<!-- The scrolling build. pieces.js carries the 17 pieces' geometry straight out of the
-     print files and registers itself as window.RAKIBNI["A02-Elephant"]; build.js is generated
-     from the prototype (scroll-demo/demo.js) - do not hand-edit it, rebuild it.
-     Both are deferred: the hero must never wait for them. -->
-<script src="/products/rakibni/build/A02-Elephant/pieces.js" defer></script>
-<script src="/products/rakibni/build/build.js" defer></script>
 <!-- Review notes: click anywhere on the page and leave a note, then one button copies
      the lot. Runs ONLY on localhost, on a file:// copy, or on the live site when the
      address ends in #notes - a customer can never see it. Delete this one line if you
