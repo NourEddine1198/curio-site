@@ -17,9 +17,7 @@
 <meta property="og:description" content="30 لوحة في 3 عوالم يركّبهم وليدك بيديه. مصنوع 100% في الجزائر · الدفع عند الاستلام.">
 <meta property="og:image" content="https://curiodz.com/products/rakibni/share.jpg">
 <meta property="og:url" content="https://curiodz.com/rakibni/">
-<!-- v2: the first slide is now a real photo (a child holds her finished Casbah), so the
-     preload follows it. It is still the page's LCP image. -->
-<link rel="preload" as="image" href="/products/rakibni/v2/hero-casbah-720.webp" imagesrcset="/products/rakibni/v2/hero-casbah-480.webp 480w, /products/rakibni/v2/hero-casbah-720.webp 720w, /products/rakibni/v2/hero-casbah-1080.webp 1080w" imagesizes="(min-width: 900px) 560px, 100vw" fetchpriority="high">
+<link rel="preload" as="image" href="/products/rakibni/hero-900.webp" imagesrcset="/products/rakibni/hero-900.webp 900w, /products/rakibni/hero.webp 1200w" imagesizes="(min-width: 900px) 560px, 100vw">
 
 <script>
 /* ===== THE SPLIT (runs before anything is drawn) =====
@@ -513,6 +511,9 @@
   .plan-name{flex:1;min-width:0}
   .plan-name b{display:block;font-family:"Baloo Bhaijaan 2","Noto Sans Arabic",sans-serif;font-weight:800;font-size:1.18rem;line-height:1.25}
   .plan-name small{display:block;color:var(--ink-soft);font-weight:600;font-size:.86rem}
+  /* v2: "30 لوحة" and "+ 30 ورقة ملصقات" each stay in one piece, so a narrow
+     card breaks the line between them, never inside «ورقة ملصقات». */
+  .plan-name small .nw{white-space:nowrap}
   .plan-price{text-align:left;flex:0 0 auto}
   .plan-price b{font-family:"Anton";font-weight:400;font-size:1.6rem;line-height:1}
   .plan-price b small{font-family:"Noto Sans Arabic";font-size:.8rem;font-weight:700}
@@ -699,23 +700,19 @@ fbq('track', 'PageView');
 <section class="hero" id="top">
   <div class="wrap hero-grid">
     <div class="hero-pic">
-      <!-- v2 (2 Dec 2026): THE AI PLACEHOLDERS ARE GONE. Three real photos
-           from the 1 Dec shoot (products/sticker puzzle/rakebni-product-photos)
-           and the bags picture, which is real print artwork, not AI:
-             1. #38 a girl holds her finished Casbah - the result, in a child's hands
-             2. the three bags and three boards - what you buy (the offer)
-             3. #71 two small hands placing a piece, numbers in view - how
-             4. #40 a boy presses his police car onto his wardrobe - the pride
-           Slide 1 carries the srcset and fetchpriority: it is the LCP image.
-           Each photo is a square; on a short phone the frame trims a little
-           off the top and bottom (object-fit), never the sides.
-           Alt texts reuse the page's own words (the old slides' alts and the
-           step «وكي يكمّل، يعلقها فالحيط»). -->
+      <!-- ⚠ SLIDES 2-4 ARE PLACEHOLDERS: the AI scenes, so they carry the
+           same model-drawn Arabic. They go when the families shoot happens.
+           Slide 1 keeps its srcset and fetchpriority - it is the LCP image.
+           v2, 7 Dec 2026, HIS CALL: "lets get back to the older photos, for
+           now". The real-photo slides built on 2 Dec (#38 Casbah, the bags,
+           #71 hands, #40 wardrobe) are parked, not deleted: the files stay in
+           /products/rakibni/v2/ (hero-casbah / hero-hands / hero-wall, 3 sizes
+           each) and the markup is in commit dc8eb04 on rakibni-v2-draft. -->
       <div class="gtrack" id="rk-gtrack">
-        <div class="gslide"><img src="/products/rakibni/v2/hero-casbah-720.webp" srcset="/products/rakibni/v2/hero-casbah-480.webp 480w, /products/rakibni/v2/hero-casbah-720.webp 720w, /products/rakibni/v2/hero-casbah-1080.webp 1080w" sizes="(min-width: 900px) 560px, 100vw" width="1080" height="1080" alt="وليدك يكمّل اللوحة" fetchpriority="high"></div>
-        <div class="gslide"><img src="/products/rakibni/hero-900.webp" srcset="/products/rakibni/hero-900.webp 900w, /products/rakibni/hero.webp 1200w" sizes="(min-width: 900px) 560px, 100vw" width="900" height="900" loading="eager" fetchpriority="low" decoding="async" alt="ركّبني: الأكياس الثلاثة (عالم الجزائر، عالم الحيوانات، عالم المركبات) وثلاث لوحات مركّبين"></div>
-        <div class="gslide"><img src="/products/rakibni/v2/hero-hands-720.webp" srcset="/products/rakibni/v2/hero-hands-480.webp 480w, /products/rakibni/v2/hero-hands-720.webp 720w, /products/rakibni/v2/hero-hands-1080.webp 1080w" sizes="(min-width: 900px) 560px, 100vw" width="1080" height="1080" loading="eager" fetchpriority="low" decoding="async" alt="يركّب وحدو"></div>
-        <div class="gslide"><img src="/products/rakibni/v2/hero-wall-720.webp" srcset="/products/rakibni/v2/hero-wall-480.webp 480w, /products/rakibni/v2/hero-wall-720.webp 720w, /products/rakibni/v2/hero-wall-900.webp 900w" sizes="(min-width: 900px) 560px, 100vw" width="900" height="900" loading="eager" fetchpriority="low" decoding="async" alt="وكي يكمّل، يعلقها فالحيط"></div>
+        <div class="gslide"><img src="/products/rakibni/hero-900.webp" srcset="/products/rakibni/hero-900.webp 900w, /products/rakibni/hero.webp 1200w" sizes="(min-width: 900px) 560px, 100vw" width="900" height="900" alt="ركّبني: الأكياس الثلاثة (عالم الجزائر، عالم الحيوانات، عالم المركبات) وثلاث لوحات مركّبين" fetchpriority="high"></div>
+        <div class="gslide"><img src="/products/rakibni/hero/g2.webp" width="880" height="587" loading="eager" fetchpriority="low" decoding="async" alt="وليدك يكمّل اللوحة"></div>
+        <div class="gslide"><img src="/products/rakibni/hero/g3.webp" width="880" height="587" loading="eager" fetchpriority="low" decoding="async" alt="يركّب وحدو"></div>
+        <div class="gslide"><img src="/products/rakibni/hero/g4.webp" width="880" height="587" loading="eager" fetchpriority="low" decoding="async" alt="كادو فالدار"></div>
       </div>
       <div class="glines" id="rk-glines" aria-hidden="true"><i class="gline on"></i><i class="gline"></i><i class="gline"></i><i class="gline"></i></div>
       <!-- The ads say "a launch offer is waiting on the site": name it on the first screen. -->
@@ -762,7 +759,13 @@ fbq('track', 'PageView');
       </div>
       <div class="family-note only-family">نتا من عائلة كيوريو، ولهذا ليك أحسن عرض عندنا: تخلّص زوج عوالم، والثالث علينا.</div>
 
-      <button class="order-btn" type="button" data-go="order">اختار العرض تاعك</button>
+      <!-- v2, 7 Dec 2026, HIS CALL: "replace اختار العرض تاعك with اشتري الان
+           or something like that, we need to be more direct". «اطلب دروك» is
+           the Darija of «اشتري الآن» (الآن -> دروك), and «اطلب» matches the
+           header and the bottom bar: you order now and pay at the door.
+           ⛔ New words, not yet confirmed by him. The heading above the offer
+           cards keeps «اختار العرض تاعك»: there you really do choose. -->
+      <button class="order-btn" type="button" data-go="order">اطلب دروك</button>
       <div class="specrow">
         <div class="s"><div class="n">3</div><div class="l">عوالم</div></div>
         <div class="s"><div class="n">30</div><div class="l">لوحة</div></div>
@@ -873,7 +876,13 @@ fbq('track', 'PageView');
       <div class="plan" data-plan="one" role="radio" aria-checked="false" tabindex="0">
         <div class="plan-row">
           <span class="radio" aria-hidden="true"></span>
-          <span class="plan-name"><b>عالم واحد</b><small>10 لوحات</small></span>
+          <!-- v2, 7 Dec 2026, HIS CALL: buyers on the confirmation calls were
+               not sure what they get, so each card now names the sticker sheets
+               too (one sheet per board). The words are the BOX's own: its back
+               says «10 لوحات مرقمة» and «10 أوراق ملصقات», so the page and the
+               box in their hands say the same thing. (11+ takes the singular:
+               «30 ورقة».) ⛔ Not yet confirmed by him. -->
+          <span class="plan-name"><b>عالم واحد</b><small><span class="nw">10 لوحات</span> <span class="nw">+ 10 أوراق ملصقات</span></small></span>
           <span class="plan-price"><b><span data-price="one">2,200</span> <small>دج</small></b></span>
         </div>
         <div class="picker">
@@ -905,7 +914,7 @@ fbq('track', 'PageView');
           <span class="radio" aria-hidden="true"></span>
           <span class="plan-name">
             <b>المجموعة الكاملة</b>
-            <small class="only-a">3 عوالم، 30 لوحة</small>
+            <small class="only-a"><span class="nw">3 عوالم، 30 لوحة</span> <span class="nw">+ 30 ورقة ملصقات</span></small>
             <small class="only-b">3 عوالم، 30 لوحة · توفّر <span data-save="set">1,700</span> دج</small>
           </span>
           <span class="plan-price"><b><span data-price="set">4,400</span> <small>دج</small></b><s class="only-b" data-compare="set">6,600</s></span>
