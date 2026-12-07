@@ -511,9 +511,9 @@
   .plan-name{flex:1;min-width:0}
   .plan-name b{display:block;font-family:"Baloo Bhaijaan 2","Noto Sans Arabic",sans-serif;font-weight:800;font-size:1.18rem;line-height:1.25}
   .plan-name small{display:block;color:var(--ink-soft);font-weight:600;font-size:.86rem}
-  /* v2: "30 لوحة" and "+ 30 ورقة ملصقات" each stay in one piece, so a narrow
-     card breaks the line between them, never inside «ورقة ملصقات». */
-  .plan-name small .nw{white-space:nowrap}
+  /* v2: .nw keeps a phrase in one piece («+ 30 ورقة ملصقات», «حوس ولقى»), so
+     a narrow card breaks the line between phrases, never inside one. */
+  .nw{white-space:nowrap}
   .plan-price{text-align:left;flex:0 0 auto}
   .plan-price b{font-family:"Anton";font-weight:400;font-size:1.6rem;line-height:1}
   .plan-price b small{font-family:"Noto Sans Arabic";font-size:.8rem;font-weight:700}
@@ -525,8 +525,32 @@
     .plan-price s{display:inline}
   }
   .plan .badge{position:absolute;top:-12px;inset-inline-start:14px;background:var(--red);color:#fff;font-weight:800;font-size:.75rem;border:2px solid var(--ink);border-radius:999px;padding:1px 10px}
-  .perks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-  .perks span{font-size:.8rem;font-weight:800;border:2px solid var(--ink);border-radius:999px;padding:2px 10px;background:#fff6d6}
+  /* v2, 7 Dec 2026: THE GIFT LINE. It used to be a small cream pill at the
+     very bottom of the set card («+ هدية: 6 لوحات تكتب وتمسح»). He wants it to
+     stand out, next to the counts, and the words to say what the gift IS.
+     So: right under the counts, in the gift block's own amber (#F7B318, the
+     same colour as «هدية مع المجموعة الكاملة» further down), with three
+     thumbnails of the real sheets, one per game: the pictures answer "what
+     are these" faster than words. Dark brown second line on amber = 6.7:1,
+     the same fix the gold block uses. Each game name is .nw so a narrow card
+     never splits «حوس ولقى». */
+  .gift-line{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 10px;
+    background:#F7B318;border:2.5px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink)}
+  .gift-txt{flex:1;min-width:0;line-height:1.3}
+  .gift-txt b{display:block;font-family:"Baloo Bhaijaan 2","Noto Sans Arabic",sans-serif;font-weight:800;font-size:1.05rem}
+  .gift-txt small{display:block;font-weight:700;font-size:.78rem;color:#3d3326;margin-top:2px}
+  .gift-pics{flex:none;display:flex;gap:4px}
+  .gift-pics img{width:42px;height:37px;object-fit:cover;border:2px solid var(--ink);border-radius:6px;
+    background:#fff;box-shadow:2px 2px 0 rgba(22,19,16,.25)}
+  .gift-pics img:nth-child(odd){transform:rotate(-4deg)}
+  .gift-pics img:nth-child(even){transform:rotate(4deg)}
+  /* Phones under 390 px (iPhone SE / mini are 375): smaller pictures, so
+     «هدية: 6 ألعاب مصغّرة» stays on one line. Measured: 375 and 360 fit. */
+  @media(max-width:389px){
+    .gift-line{gap:8px;padding:8px}
+    .gift-pics{gap:2px}
+    .gift-pics img{width:31px;height:28px}
+  }
   /* The three pouches that do the sum. BOTH pages use this now: A strikes
      the third and stamps it a gift, B prints all three at 2,200 so the
      6,600 struck on its card is true in front of you. The strip reads as ONE
@@ -759,13 +783,11 @@ fbq('track', 'PageView');
       </div>
       <div class="family-note only-family">نتا من عائلة كيوريو، ولهذا ليك أحسن عرض عندنا: تخلّص زوج عوالم، والثالث علينا.</div>
 
-      <!-- v2, 7 Dec 2026, HIS CALL: "replace اختار العرض تاعك with اشتري الان
-           or something like that, we need to be more direct". «اطلب دروك» is
-           the Darija of «اشتري الآن» (الآن -> دروك), and «اطلب» matches the
-           header and the bottom bar: you order now and pay at the door.
-           ⛔ New words, not yet confirmed by him. The heading above the offer
-           cards keeps «اختار العرض تاعك»: there you really do choose. -->
-      <button class="order-btn" type="button" data-go="order">اطلب دروك</button>
+      <!-- v2, 7 Dec 2026, HIS WORDS: the button was «اختار العرض تاعك»; he
+           asked for something more direct, then typed it himself: «أطلب دوك».
+           Kept exactly as he wrote it. The heading above the offer cards keeps
+           «اختار العرض تاعك»: there you really do choose. -->
+      <button class="order-btn" type="button" data-go="order">أطلب دوك</button>
       <div class="specrow">
         <div class="s"><div class="n">3</div><div class="l">عوالم</div></div>
         <div class="s"><div class="n">30</div><div class="l">لوحة</div></div>
@@ -919,6 +941,18 @@ fbq('track', 'PageView');
           </span>
           <span class="plan-price"><b><span data-price="set">4,400</span> <small>دج</small></b><s class="only-b" data-compare="set">6,600</s></span>
         </div>
+        <!-- v2, 7 Dec 2026: THE GIFT, moved up beside the counts (his call) and
+             reworded. «6 لوحات تكتب وتمسح» read as "6 more boards?": لوحة is the
+             puzzle board's own word on this page. The new line uses the gift
+             block's own words («6 ألعاب مصغرة», and the three game names from its
+             list) and the thumbnails show what they are. The variations he can
+             pick from are in the v2 review page.
+             ⛔ Not yet confirmed by him. «حوس ولقى» and «الفروق السبعة» are the
+             gift block's names, which its own comment marks as never approved. -->
+        <div class="gift-line">
+          <span class="gift-txt"><b>هدية: 6 ألعاب مصغّرة</b><small><span class="nw">متاهات،</span> <span class="nw">حوس ولقى،</span> <span class="nw">الفروق السبعة</span></small></span>
+          <span class="gift-pics" aria-hidden="true"><img src="/products/rakibni/v2/gift-mini-1.webp" width="112" height="98" loading="lazy" alt=""><img src="/products/rakibni/v2/gift-mini-3.webp" width="112" height="98" loading="lazy" alt=""><img src="/products/rakibni/v2/gift-mini-5.webp" width="112" height="98" loading="lazy" alt=""></span>
+        </div>
         <!-- "Do the sum for them" (his pick, 17 Nov). The deal is
              2,200 x 2 = 4,400 and the page never showed it. Three pouches,
              three prices, the third struck and stamped - next to the 4,400
@@ -941,7 +975,6 @@ fbq('track', 'PageView');
           <div class="deal-w"><img src="/products/rakibni/pouch-animals.webp" width="622" height="640" loading="lazy" alt="الحيوانات"><b data-price="one">2,200</b></div>
           <div class="deal-w"><img src="/products/rakibni/pouch-vehicles.webp" width="622" height="640" loading="lazy" alt="المركبات"><b data-price="one">2,200</b></div>
         </div>
-        <div class="perks"><span>+ هدية: 6 لوحات تكتب وتمسح</span></div>
       </div>
     </div>
 
@@ -998,7 +1031,8 @@ fbq('track', 'PageView');
       <p>راح نعيّطولك قريب باش نأكدو الطلب. شكرا على ثقتك في كيوريو.</p>
       <div class="up" id="up">
         <div class="uh" id="up-head"></div>
-        <div class="us">نفس الكولي، نفس ثمن التوصيل. و6 لوحات تكتب وتمسح هدية معاها.</div>
+        <!-- v2, 7 Dec: same gift wording as the set card (was «و6 لوحات تكتب وتمسح»). -->
+        <div class="us">نفس الكولي، نفس ثمن التوصيل. و6 ألعاب مصغّرة هدية معاها.</div>
         <div class="up-btns">
           <button type="button" class="up-yes" id="up-yes">نعم، نحب المجموعة الكاملة</button>
           <button type="button" class="up-no" id="up-no">لا شكرا، نبقى على طلبي</button>
