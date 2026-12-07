@@ -525,32 +525,14 @@
     .plan-price s{display:inline}
   }
   .plan .badge{position:absolute;top:-12px;inset-inline-start:14px;background:var(--red);color:#fff;font-weight:800;font-size:.75rem;border:2px solid var(--ink);border-radius:999px;padding:1px 10px}
-  /* v2, 7 Dec 2026: THE GIFT LINE. It used to be a small cream pill at the
-     very bottom of the set card («+ هدية: 6 لوحات تكتب وتمسح»). He wants it to
-     stand out, next to the counts, and the words to say what the gift IS.
-     So: right under the counts, in the gift block's own amber (#F7B318, the
-     same colour as «هدية مع المجموعة الكاملة» further down), with three
-     thumbnails of the real sheets, one per game: the pictures answer "what
-     are these" faster than words. Dark brown second line on amber = 6.7:1,
-     the same fix the gold block uses. Each game name is .nw so a narrow card
-     never splits «حوس ولقى». */
-  .gift-line{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 10px;
-    background:#F7B318;border:2.5px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink)}
-  .gift-txt{flex:1;min-width:0;line-height:1.3}
-  .gift-txt b{display:block;font-family:"Baloo Bhaijaan 2","Noto Sans Arabic",sans-serif;font-weight:800;font-size:1.05rem}
-  .gift-txt small{display:block;font-weight:700;font-size:.78rem;color:#3d3326;margin-top:2px}
-  .gift-pics{flex:none;display:flex;gap:4px}
-  .gift-pics img{width:42px;height:37px;object-fit:cover;border:2px solid var(--ink);border-radius:6px;
-    background:#fff;box-shadow:2px 2px 0 rgba(22,19,16,.25)}
-  .gift-pics img:nth-child(odd){transform:rotate(-4deg)}
-  .gift-pics img:nth-child(even){transform:rotate(4deg)}
-  /* Phones under 390 px (iPhone SE / mini are 375): smaller pictures, so
-     «هدية: 6 ألعاب مصغّرة» stays on one line. Measured: 375 and 360 fit. */
-  @media(max-width:389px){
-    .gift-line{gap:8px;padding:8px}
-    .gift-pics{gap:2px}
-    .gift-pics img{width:31px;height:28px}
-  }
+  /* v2, 7 Dec 2026: THE GIFT, HIS LAYOUT. Plain text right after the counts,
+     no box, no pictures, no game names, in the gift block's amber (#F7B318),
+     a touch bolder than the counts. (An amber box with thumbnails came first;
+     he found it too bold and confusing.)
+     ⚠ Amber on this card's pale blue reads at ~1.7:1 (4.5 is the readable
+     floor), so it is hard to read in sunlight. Shown to him with two easier
+     ambers in the v2 review page; the colour is his call. */
+  .plan-name small .gift{color:#F7B318;font-weight:700}
   /* The three pouches that do the sum. BOTH pages use this now: A strikes
      the third and stamps it a gift, B prints all three at 2,200 so the
      6,600 struck on its card is true in front of you. The strip reads as ONE
@@ -936,23 +918,16 @@ fbq('track', 'PageView');
           <span class="radio" aria-hidden="true"></span>
           <span class="plan-name">
             <b>المجموعة الكاملة</b>
-            <small class="only-a"><span class="nw">3 عوالم، 30 لوحة</span> <span class="nw">+ 30 ورقة ملصقات</span></small>
+            <!-- v2, 7 Dec 2026: THE GIFT sits in this line, after the counts (his
+                 layout, his wording). «6 لوحات تكتب وتمسح» read as "6 more boards?":
+                 لوحة is the puzzle board's own word on this page.
+                 ✅ HIS PICK, 7 Dec: «هدية: 6 ألعاب مصغّرة», plain amber text, no
+                 game names. Do not reword or restyle it without asking him. The
+                 thank-you upgrade line uses the same words. -->
+            <small class="only-a"><span class="nw">3 عوالم، 30 لوحة</span> <span class="nw">+ 30 ورقة ملصقات</span> <span class="nw gift">+ هدية: 6 ألعاب مصغّرة</span></small>
             <small class="only-b">3 عوالم، 30 لوحة · توفّر <span data-save="set">1,700</span> دج</small>
           </span>
           <span class="plan-price"><b><span data-price="set">4,400</span> <small>دج</small></b><s class="only-b" data-compare="set">6,600</s></span>
-        </div>
-        <!-- v2, 7 Dec 2026: THE GIFT, moved up beside the counts (his call) and
-             reworded. «6 لوحات تكتب وتمسح» read as "6 more boards?": لوحة is the
-             puzzle board's own word on this page. The new line uses the gift
-             block's own words («6 ألعاب مصغرة», and the three game names from its
-             list) and the thumbnails show what they are.
-             ✅ HIS PICK, 7 Dec: option 1 of five («هدية: 6 ألعاب مصغّرة»). The
-             other four are in the v2 review page. Do not reword it without
-             asking him. The thank-you upgrade line uses the same words. -->
-
-        <div class="gift-line">
-          <span class="gift-txt"><b>هدية: 6 ألعاب مصغّرة</b><small><span class="nw">متاهات،</span> <span class="nw">حوس ولقى،</span> <span class="nw">الفروق السبعة</span></small></span>
-          <span class="gift-pics" aria-hidden="true"><img src="/products/rakibni/v2/gift-mini-1.webp" width="112" height="98" loading="lazy" alt=""><img src="/products/rakibni/v2/gift-mini-3.webp" width="112" height="98" loading="lazy" alt=""><img src="/products/rakibni/v2/gift-mini-5.webp" width="112" height="98" loading="lazy" alt=""></span>
         </div>
         <!-- "Do the sum for them" (his pick, 17 Nov). The deal is
              2,200 x 2 = 4,400 and the page never showed it. Three pouches,
