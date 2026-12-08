@@ -785,16 +785,20 @@ fbq('track', 'PageView');
      phone screens. On 1 Dec, 47 of the 79 visitors who entered it (59%) left
      inside it, and the offers sat about 7 screens down. Nounouti asked for his
      lion timelapse instead: real hands, real stickers, about one screen.
-     THE CLIP (/products/rakibni/v2/lion-build.mp4) is a 13.2 s web cut of the
-     approved «rush + freeze» final, timelapse-final/HQ-stacked/lion/
-     C_rush_freeze_25s_STACKED.mp4: its first 5 s as made (hands peel and place),
-     the middle 16 s at 4x, the last 4 s as made (the finished lion), then a
-     0.5 s fade back to the first frame, so the loop has no jump. Square crop of
-     the same framing, 720 px, H.264, muted, faststart, 1.28 MB.
+     THE CLIP (/products/rakibni/v2/lion-build-eye.mp4, 24.3 s, 1.93 MB) =
+     1) 12 s of the approved «rush + freeze» timelapse, timelapse-final/
+        HQ-stacked/lion/C_rush_freeze_25s_STACKED.mp4: 0-5 s as made, 5-21 s at
+        4x, 21-24 s as made. It ends with ONE sticker missing, the eye (#31).
+     2) ✅ HIS PICK, 8 Dec («B»): his macro of that last sticker (D042): peeled
+        off the sheet, the empty spot printed «31», the sticker lands, the
+        camera pulls back to the whole lion with both eyes.
+     3) A 0.5 s fade back to the first frame, so the loop has no jump.
+     It is a square crop, 720 px, H.264, muted, with faststart.
+     Every version (and the build scripts) is kept in D:\Rekebni_videos\rakibni-page-lion.
      It loads only once the page has finished loading and the section is near
      the screen, and plays only while on screen. A phone that asks for less
-     motion - or blocks autoplay (iPhone low-power mode) - gets the finished lion
-     as a still with a play button.
+     motion - or blocks autoplay (iPhone low-power mode) - gets the complete
+     lion (the clip's last picture) as a still with a play button.
      The eyebrow, the headline and the three steps are the old section's own
      words, unchanged. The scroll-build files (build/, build.js, pieces.js) are
      left on disk, unused, so v1 can come back with a revert. -->
@@ -804,7 +808,7 @@ fbq('track', 'PageView');
     <h2 class="h2">ساهلة: يتبع الأرقام ويستمتع!</h2>
     <div class="lion" id="lion">
       <video id="lion-v" muted loop playsinline preload="none" width="720" height="720"
-             poster="/products/rakibni/v2/lion-poster-720.webp" aria-label="قطعة بقطعة… تبدا تبان اللوحة"></video>
+             poster="/products/rakibni/v2/lion-poster-eye-720.webp" aria-label="قطعة بقطعة… تبدا تبان اللوحة"></video>
       <!-- ⛔ «شغّل الفيديو» is NEW wording (read by screen readers only).
            Passed through the darija check; not yet approved by him. -->
       <button class="lion-play" id="lion-play" type="button" aria-label="شغّل الفيديو" hidden>
@@ -1659,7 +1663,7 @@ fbq('track', 'PageView');
   try{
     var box = document.getElementById('lion'), v = document.getElementById('lion-v'), btn = document.getElementById('lion-play');
     if(!box || !v || !btn) return;
-    var SRC = '/products/rakibni/v2/lion-build.mp4';
+    var SRC = '/products/rakibni/v2/lion-build-eye.mp4';
     var calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     var want = !calm, loaded = false;
     v.muted = true;
