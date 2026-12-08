@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ركّبني — قطعة بقطعة… يبني عالمه بيديه | Curio</title>
 <meta name="description" content="ركّبني: 30 لوحة في 3 عوالم يركّبهم وليدك بيديه، كل قطعة برقمها. 10 مستويات في كل عالم. مصنوع 100% في الجزائر. الدفع عند الاستلام.">
-<!-- Kept out of Google during the launch test (both offers live on this one address). Drop this line once the test is decided. -->
-<meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -20,31 +18,25 @@
 <link rel="preload" as="image" href="/products/rakibni/hero-900.webp" imagesrcset="/products/rakibni/hero-900.webp 900w, /products/rakibni/hero.webp 1200w" imagesizes="(min-width: 900px) 560px, 100vw">
 
 <script>
-/* ===== THE SPLIT (runs before anything is drawn) =====
-   One link, two prices. Each new visitor gets side A or side B at random
-   (a fair coin) and KEEPS it: the choice is saved in this browser, so the same
-   person always sees the same offer. That stickiness is what makes the test
-   honest - and what stops a customer seeing two prices for the same box.
-   THE PRICE TEST "rakibni-price" (from 30 Nov 2026). The page, the words and
-   the offer are the same on both sides; only the price differs:
-     A = 1 world 2,200 · full collection 4,400 (pay 2, the 3rd is a gift)
-     B = 1 world 1,600 · full collection 3,200 (pay 2, the 3rd is a gift)
-   B sells products of its own (rakibni-b2-*), so the server charges 1,600
-   only to B. The first test's ladder page (2,200 / 3,900 / 4,900) is retired:
-   its markup (.only-b) stays in the file but is never shown, because
-   data-offer is now always "A". data-arm is the price side.
-   A visitor who already saw the page in the first test ("rakibni-launch")
-   keeps their side - A stays A, the old B gets the cheaper B, never a dearer
-   price - but is counted APART ("rakibni-carry"), so the price test only
-   counts people who have seen nothing else.
-   ?door=family  - the WhatsApp link for past buyers: always A, counted APART
-                   (test "rakibni-warm"), and remembered from then on.
-   ?preview=A|B  - for us, to look at one side: not saved, not counted, and the
-                   order is not tagged. Never put it in an ad.
-   The server keeps the truth: it charges each product's own price and only
-   accepts these test names. */
+/* ===== WHO SEES WHAT (runs before anything is drawn) =====
+   ONE PRICE FOR EVERYONE, from 11 Dec 2026 (Nounouti: "Yes, lock it"):
+   one world 1,900 · the full collection 3,800 (pay 2, the 3rd is a gift), on
+   the plain products (rakibni-algeria… + rakibni-set-gift). The price test
+   (A 2,200 / B 1,600, 30 Nov - 10 Dec) came out a tie and is over: no coin
+   flip any more, and the page-B products (rakibni-b2-*) are not sold here.
+   Every visitor still gets a random id kept in this browser, so visits, how
+   far down they read and their orders keep being counted the same way:
+     "rakibni-one"  - new visitors from 11 Dec: the clean group.
+     "rakibni-back" - saw the page before 11 Dec (price test, carry-over or
+                      the first test). Version = the one-world price they saw
+                      then: A = 2,200 (page A, and both pages of the first
+                      test), B = 1,600 (page B). Same 1,900 page, same id,
+                      counted apart so the first days read cleanly.
+     "rakibni-warm" - ?door=family, the past buyers' link: unchanged.
+   ?preview=A    - for us: not saved, not counted, the order is not tagged.
+   The server keeps the truth: it charges each product's own price. */
 (function(){
-  var KEY='curio-rk', TEST='rakibni-price', OLD='rakibni-launch', CARRY='rakibni-carry';
+  var KEY='curio-rk', TEST='rakibni-one', BACK='rakibni-back', SEEN=['rakibni-price','rakibni-carry','rakibni-launch'];
   function read(){
     try{var s=localStorage.getItem(KEY);if(s)return JSON.parse(s);}catch(e){}
     try{var m=document.cookie.match(/(?:^|;\s*)curio-rk=([^;]+)/);if(m)return JSON.parse(decodeURIComponent(m[1]));}catch(e){}
@@ -64,14 +56,14 @@
   var q={};try{q=Object.fromEntries(new URLSearchParams(location.search));}catch(e){}
   var st=null, preview=String(q.preview||'').toUpperCase();
   if(preview==='A'||preview==='B'){
-    st={t:'preview',v:preview,id:''};
+    st={t:'preview',v:'A',id:''};
   }else{
     st=read();
     var ab=st&&(st.v==='A'||st.v==='B');
-    if(st&&st.id&&st.t===OLD&&ab){st={t:CARRY,v:st.v,id:st.id};save(st);}
-    var known=st&&st.id&&((st.t===TEST||st.t===CARRY)&&ab||st.t==='rakibni-warm');
+    if(st&&st.id&&ab&&SEEN.indexOf(st.t)!==-1){st={t:BACK,v:st.t==='rakibni-launch'?'A':st.v,id:st.id};save(st);}
+    var known=st&&st.id&&((st.t===TEST&&st.v==='A')||(st.t===BACK&&ab)||st.t==='rakibni-warm');
     if(q.door==='family'){st={t:'rakibni-warm',v:'A',id:(known&&st.id)||newId()};save(st);}
-    else if(!known){st={t:TEST,v:(rand(1)[0]&1)?'B':'A',id:newId()};save(st);}
+    else if(!known){st={t:TEST,v:'A',id:newId()};save(st);}
   }
   window.CURIO_RK=st;
   /* PAGE VERSION (v2 draft, 2 Dec 2026). The layout changed (offers moved up),
@@ -80,7 +72,7 @@
   window.CURIO_PAGE='v2';
   var root=document.documentElement;
   root.setAttribute('data-offer','A');
-  root.setAttribute('data-arm',st.v);
+  root.setAttribute('data-arm','A');
   if(st.t==='rakibni-warm')root.setAttribute('data-door','family');
   if(st.t==='preview')root.setAttribute('data-preview',st.v);
 })();
@@ -722,8 +714,9 @@ fbq('track', 'PageView');
         <div class="gslide"><img src="/products/rakibni/hero/g4.webp" width="880" height="587" loading="eager" fetchpriority="low" decoding="async" alt="كادو فالدار"></div>
       </div>
       <div class="glines" id="rk-glines" aria-hidden="true"><i class="gline on"></i><i class="gline"></i><i class="gline"></i><i class="gline"></i></div>
-      <!-- The ads say "a launch offer is waiting on the site": name it on the first screen. -->
-      <div class="ribbon only-a not-family">عرض الإطلاق: الثالث هدية</div>
+      <!-- 11 Dec 2026: the launch ended on 10 Dec, the offer did not. Was
+           «عرض الإطلاق: الثالث هدية»; now only what stays true. -->
+      <div class="ribbon only-a not-family">الثالث هدية</div>
       <!-- HIS CALL, 23 Nov: page B's flag stays BARE. I had written the ladder
            rule after a colon; he cut it - "keep it empty, they will see it",
            they being the three prices, which now sit right under the logo
@@ -755,14 +748,14 @@ fbq('track', 'PageView');
              and the spec row's, and the prices are read from the shop, so they
              can never drift from what the server charges. -->
         <div class="ladder only-b">
-          <span><i>عالم واحد</i><b data-price="one">2,200</b></span>
+          <span><i>عالم واحد</i><b data-price="one">1,900</b></span>
           <span><i>زوج عوالم</i><b data-price="two">3,900</b></span>
           <span><i>3 عوالم</i><b data-price="set">4,900</b></span>
         </div>
         <!-- The entry price, not the set price. Both pages and the family
              door show the same number, so the first screen never differs by
              a price - only by what each offer promises. -->
-        <div class="p only-a">عالم واحد بـ <b data-price="one">2,200</b> دج</div>
+        <div class="p only-a">عالم واحد بـ <b data-price="one">1,900</b> دج</div>
       </div>
       <div class="family-note only-family">نتا من عائلة كيوريو، ولهذا ليك أحسن عرض عندنا: تخلّص زوج عوالم، والثالث علينا.</div>
 
@@ -834,7 +827,11 @@ fbq('track', 'PageView');
 <section class="block order-sec" id="order">
   <div class="wrap narrow">
     <div class="center">
-      <!-- THE LAUNCH DEADLINE — his own words, verbatim, decided 15 Nov.
+      <!-- ⛔ 11 Dec 2026: THE LAUNCH IS OVER. The deadline sticker (his words,
+           "ends 10 December") is gone from the markup and the pill carries
+           .gone; the eyebrow «عرض الإطلاق» became «الثالث علينا». The notes
+           below are kept for the history of that sticker.
+           THE LAUNCH DEADLINE — his own words, verbatim, decided 15 Nov.
            22 Nov: he asked for it as a TAG beside the offer pill, not a row.
            So the eyebrow holds the first half of his sentence and .until the
            second; read side by side they are still exactly the line he
@@ -859,7 +856,7 @@ fbq('track', 'PageView');
            two of them is a real space inside an inline-block, which widens
            this box past the single visible pill and pulls the sticker off
            centre. Keep them welded. -->
-      <span class="offer-pill"><span class="until" data-until="2026-12-10"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>يخلاص <b>10 ديسمبر</b></span><span class="eyebrow only-a not-family">عرض الإطلاق</span><span class="eyebrow only-family">عرض عائلة كيوريو</span><span class="eyebrow only-b">عرض الإطلاق</span></span>
+      <span class="offer-pill gone"><span class="eyebrow only-a not-family">الثالث علينا</span><span class="eyebrow only-family">عرض عائلة كيوريو</span><span class="eyebrow only-b">عرض الإطلاق</span></span>
       <h2 class="h2">اختار العرض تاعك</h2>
       <p class="sub">تخلّص كي يوصلك. وقبل ما نبعثو، نعيّطولك نأكدو معاك.</p>
       <!-- The deadline tag sits beside the eyebrow above. Its comment lives
@@ -892,7 +889,7 @@ fbq('track', 'PageView');
                box in their hands say the same thing. (11+ takes the singular:
                «30 ورقة».) ⛔ Not yet confirmed by him. -->
           <span class="plan-name"><b>عالم واحد</b><small><span class="nw">10 لوحات</span> <span class="nw">+ 10 أوراق ملصقات</span></small></span>
-          <span class="plan-price"><b><span data-price="one">2,200</span> <small>دج</small></b></span>
+          <span class="plan-price"><b><span data-price="one">1,900</span> <small>دج</small></b></span>
         </div>
         <div class="picker">
           <div class="q">اختار العالم:</div>
@@ -916,7 +913,7 @@ fbq('track', 'PageView');
 
       <!-- the full collection -->
       <div class="plan" data-plan="set" role="radio" aria-checked="true" tabindex="0">
-        <span class="badge only-a not-family">عرض الإطلاق</span>
+        <span class="badge only-a not-family">أكثر وحدة يطلبوها</span>
         <span class="badge only-family">عرض عائلة كيوريو</span>
         <span class="badge only-b">عرض الإطلاق</span>
         <div class="plan-row">
@@ -932,7 +929,7 @@ fbq('track', 'PageView');
             <small class="only-a"><span class="nw">3 عوالم، 30 لوحة</span> <span class="nw">+ 30 ورقة ملصقات</span> <span class="nw gift">+ هدية: 6 ألعاب مصغّرة</span></small>
             <small class="only-b">3 عوالم، 30 لوحة · توفّر <span data-save="set">1,700</span> دج</small>
           </span>
-          <span class="plan-price"><b><span data-price="set">4,400</span> <small>دج</small></b><s class="only-b" data-compare="set">6,600</s></span>
+          <span class="plan-price"><b><span data-price="set">3,800</span> <small>دج</small></b><s class="only-b" data-compare="set">5,700</s></span>
         </div>
         <!-- "Do the sum for them" (his pick, 17 Nov). The deal is
              2,200 x 2 = 4,400 and the page never showed it. Three pouches,
@@ -943,18 +940,18 @@ fbq('track', 'PageView');
              door, which is correct - same pay-two-get-three offer.
              Prices carry data-price so they can never drift from the store. -->
         <div class="deal only-a">
-          <div class="deal-w"><img src="/products/rakibni/pouch-algeria.webp" width="622" height="640" loading="lazy" alt="الجزائر"><b data-price="one">2,200</b></div>
-          <div class="deal-w"><img src="/products/rakibni/pouch-animals.webp" width="622" height="640" loading="lazy" alt="الحيوانات"><b data-price="one">2,200</b></div>
-          <div class="deal-w free"><img src="/products/rakibni/pouch-vehicles.webp" width="622" height="640" loading="lazy" alt="المركبات"><s data-price="one">2,200</s><span class="deal-gift">هدية</span></div>
+          <div class="deal-w"><img src="/products/rakibni/pouch-algeria.webp" width="622" height="640" loading="lazy" alt="الجزائر"><b data-price="one">1,900</b></div>
+          <div class="deal-w"><img src="/products/rakibni/pouch-animals.webp" width="622" height="640" loading="lazy" alt="الحيوانات"><b data-price="one">1,900</b></div>
+          <div class="deal-w free"><img src="/products/rakibni/pouch-vehicles.webp" width="622" height="640" loading="lazy" alt="المركبات"><s data-price="one">1,900</s><span class="deal-gift">هدية</span></div>
         </div>
         <!-- PAGE B's sum, 23 Nov. Same device, B's own arithmetic:
              three pouches at 2,200 = the 6,600 struck on the card above.
              No gift stamp - on B nothing is free, the saving is the
              1,700 the card already names. -->
         <div class="deal only-b">
-          <div class="deal-w"><img src="/products/rakibni/pouch-algeria.webp" width="622" height="640" loading="lazy" alt="الجزائر"><b data-price="one">2,200</b></div>
-          <div class="deal-w"><img src="/products/rakibni/pouch-animals.webp" width="622" height="640" loading="lazy" alt="الحيوانات"><b data-price="one">2,200</b></div>
-          <div class="deal-w"><img src="/products/rakibni/pouch-vehicles.webp" width="622" height="640" loading="lazy" alt="المركبات"><b data-price="one">2,200</b></div>
+          <div class="deal-w"><img src="/products/rakibni/pouch-algeria.webp" width="622" height="640" loading="lazy" alt="الجزائر"><b data-price="one">1,900</b></div>
+          <div class="deal-w"><img src="/products/rakibni/pouch-animals.webp" width="622" height="640" loading="lazy" alt="الحيوانات"><b data-price="one">1,900</b></div>
+          <div class="deal-w"><img src="/products/rakibni/pouch-vehicles.webp" width="622" height="640" loading="lazy" alt="المركبات"><b data-price="one">1,900</b></div>
         </div>
       </div>
     </div>
@@ -997,7 +994,7 @@ fbq('track', 'PageView');
       </div>
 
       <div class="sum">
-        <div class="r"><span id="s-label">المجموعة الكاملة</span><b id="s-sub">4,400 دج</b></div>
+        <div class="r"><span id="s-label">المجموعة الكاملة</span><b id="s-sub">3,800 دج</b></div>
         <div class="r"><span>التوصيل</span><b id="s-ship">حسب الولاية</b></div>
         <div class="r tot"><span>تخلّص فالباب</span><b id="s-total">—</b></div>
       </div>
@@ -1271,7 +1268,7 @@ fbq('track', 'PageView');
 
 <!-- sticky buy bar (phone) -->
 <div class="mbar" id="mbar">
-  <div class="mp"><span id="mb-label">المجموعة الكاملة</span><b><span id="mb-price">4,400</span> دج</b></div>
+  <div class="mp"><span id="mb-label">المجموعة الكاملة</span><b><span id="mb-price">3,800</span> دج</b></div>
   <button type="button" data-go="order">اطلب</button>
 </div>
 
@@ -1282,11 +1279,12 @@ fbq('track', 'PageView');
   var API = window.CURIO_API || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:5522' : 'https://stirring-marigold-3dd8e9.netlify.app');
   var RK = window.CURIO_RK || {t:'preview', v:'A', id:''};
   // V = the LAYOUT. Only "A" is shown now: the ladder (V "B") is retired with
-  // the first test, and its code below simply never runs. ARM = the price
-  // side of the price test: B sells the rakibni-b2-* products (1,600 / 3,200).
+  // the first test, and its code below simply never runs. ARM was the price
+  // side of the price test (B sold rakibni-b2-* at 1,600 / 3,200). Since
+  // 11 Dec 2026 there is one price, so it is always A.
   var V = 'A';
-  var ARM = RK.v === 'B' ? 'B' : 'A';
-  var COUNTED = ['rakibni-price','rakibni-carry','rakibni-warm'].indexOf(RK.t) !== -1;
+  var ARM = 'A';
+  var COUNTED = ['rakibni-one','rakibni-back','rakibni-warm'].indexOf(RK.t) !== -1;
   var loadedAt = Date.now();
   var $ = function(id){ return document.getElementById(id); };
   var fmt = function(n){ return Number(n).toLocaleString('en'); };
@@ -1320,8 +1318,8 @@ fbq('track', 'PageView');
      Defaults below = the store's prices when this page was built. They are
      refreshed from /api/pricing on load, and the SERVER charges its own price
      whatever this page says — so a price changed in the admin changes here too. */
-  var PRICE = {'rakibni-algeria':2200,'rakibni-animals':2200,'rakibni-vehicles':2200,
-    'rakibni-set-gift':4400,'rakibni-set':4900,
+  var PRICE = {'rakibni-algeria':1900,'rakibni-animals':1900,'rakibni-vehicles':1900,
+    'rakibni-set-gift':3800,'rakibni-set':4900,
     'rakibni-duo-algeria-animals':3900,'rakibni-duo-algeria-vehicles':3900,'rakibni-duo-animals-vehicles':3900,
     'rakibni-b2-algeria':1600,'rakibni-b2-animals':1600,'rakibni-b2-vehicles':1600,'rakibni-b2-set-gift':3200};
   var ACTIVE = {};
@@ -1708,7 +1706,7 @@ fbq('track', 'PageView');
   'use strict';
   try{
     var RK = window.CURIO_RK;
-    if(!RK || !RK.id || ['rakibni-price','rakibni-carry','rakibni-warm'].indexOf(RK.t) === -1) return;
+    if(!RK || !RK.id || ['rakibni-one','rakibni-back','rakibni-warm'].indexOf(RK.t) === -1) return;
     var API = window.CURIO_API || (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:5522' : 'https://stirring-marigold-3dd8e9.netlify.app');
     var $ = function(id){ return document.getElementById(id); };
     var S = {}, sentJson = '', timer = 0, ready = false, retried = false, told = {};
