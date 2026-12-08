@@ -15,6 +15,7 @@
 <meta property="og:description" content="30 لوحة في 3 عوالم يركّبهم وليدك بيديه. مصنوع 100% في الجزائر · الدفع عند الاستلام.">
 <meta property="og:image" content="https://curiodz.com/products/rakibni/share.jpg">
 <meta property="og:url" content="https://curiodz.com/rakibni/">
+<link rel="canonical" href="https://curiodz.com/rakibni/">
 <link rel="preload" as="image" href="/products/rakibni/hero-900.webp" imagesrcset="/products/rakibni/hero-900.webp 900w, /products/rakibni/hero.webp 1200w" imagesizes="(min-width: 900px) 560px, 100vw">
 
 <script>
@@ -103,7 +104,7 @@
   html{scroll-behavior:smooth}
   body{font-family:"Noto Sans Arabic",sans-serif;color:var(--ink);background:var(--bg);overflow-x:clip;line-height:1.6}
   a,button{-webkit-tap-highlight-color:transparent}
-  h1,h2,h3,.burger,.nav a{-webkit-user-select:none;user-select:none}
+  h1,h2,h3{-webkit-user-select:none;user-select:none}
   a{color:inherit;text-decoration:none}
   img,video{max-width:100%;height:auto;display:block}
   button{font:inherit;color:inherit}
@@ -113,15 +114,10 @@
   .num{font-family:"Anton","Baloo Bhaijaan 2",sans-serif;letter-spacing:.3px}
   :focus-visible{outline:3px solid var(--dz);outline-offset:2px}
 
-  /* ===== header ===== */
-  header{position:sticky;top:8px;z-index:100;margin:8px clamp(12px,3vw,28px) 0;border:2px solid var(--ink);border-radius:14px;background:var(--bg2);box-shadow:0 6px 16px rgba(22,19,16,.15)}
-  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px clamp(12px,3vw,18px)}
-  .logo{height:34px;mix-blend-mode:multiply}
-  .nav{display:none;gap:18px;font-weight:800;font-size:.92rem;font-family:"Baloo Bhaijaan 2","Noto Sans Arabic",sans-serif}
-  @media(min-width:760px){.nav{display:flex}}
-  .hdr-cta{border:2px solid var(--ink);background:var(--red);color:#fff;border-radius:10px;padding:6px 14px;font-weight:800;font-family:"Baloo Bhaijaan 2","Noto Sans Arabic",sans-serif;cursor:pointer;box-shadow:3px 3px 0 var(--ink);font-size:.95rem}
-  .hdr-cta:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
-  .preview-chip{display:none;position:fixed;left:50%;transform:translateX(-50%);top:62px;z-index:110;background:var(--ink);color:#fff;font-weight:700;font-size:.7rem;padding:3px 10px;border-radius:999px;opacity:.85;pointer-events:none}
+  /* ===== header: REMOVED 8 Dec 2026, his call ("remove this also"). When
+     «أطلب دوك» jumped to the offers it covered the «الثالث علينا» pill. The
+     sticky bar at the bottom (.mbar) still takes anyone to the order box. */
+  .preview-chip{display:none;position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:110;background:var(--ink);color:#fff;font-weight:700;font-size:.7rem;padding:3px 10px;border-radius:999px;opacity:.85;pointer-events:none}
   :root[data-preview] .preview-chip{display:block}
 
   /* ===== hero ===== */
@@ -144,9 +140,9 @@
     background:rgba(255,255,255,.55);box-shadow:0 1px 3px rgba(0,0,0,.35);
     transition:width .25s var(--ease),background .25s var(--ease)}
   .gline.on{background:#fff;width:40px}
-  /* 76px on a phone so it clears the header now floating over the picture;
-     back to 14 on desktop, where the header is not on top of it. */
-  .ribbon{position:absolute;z-index:2;top:76px;inset-inline-start:12px;background:var(--red);color:#fff;font-family:"Baloo Bhaijaan 2","Noto Sans Arabic",sans-serif;font-weight:800;font-size:.86rem;padding:6px 14px;border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);transform:rotate(-3deg)}
+  /* 14px from the top. (It sat at 76px on a phone to clear the floating
+     header until 8 Dec 2026; the header is gone.) */
+  .ribbon{position:absolute;z-index:2;top:14px;inset-inline-start:12px;background:var(--red);color:#fff;font-family:"Baloo Bhaijaan 2","Noto Sans Arabic",sans-serif;font-weight:800;font-size:.86rem;padding:6px 14px;border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);transform:rotate(-3deg)}
   .hero-info{text-align:center;display:flex;flex-direction:column;align-items:center}
   .logo-h1{margin:10px 0 2px;line-height:0}
   .logo-h1 img{width:min(150px,40vw);height:auto;margin:0 auto}
@@ -185,10 +181,10 @@
   .specrow .s:first-child{border:0}
   .specrow .n{font-family:"Anton","Baloo Bhaijaan 2",sans-serif;font-size:1.45rem;line-height:1.1}
   .specrow .l{font-weight:800;font-size:.74rem;color:var(--ink-soft)}
-  /* Phone: the hero slides up under the sticky header - 8px of its margin plus
-     its 60px box - so the gallery starts at the very top of the screen. */
+  /* Phone: the gallery starts at the very top of the screen. (Until 8 Dec
+     2026 it slid up -68px under the sticky header; the header is gone.) */
   @media(max-width:899px){
-    .hero{padding-top:0;margin-top:-68px}
+    .hero{padding-top:0}
   }
   /* v2 (2 Dec 2026): THE RED BUTTON ON A SHORT SCREEN. Inside the Facebook app
      an iPhone shows about 660 px, and the button sat at 664-730 px: below the
@@ -223,7 +219,6 @@
        in a two-column hero, not full-bleed. So desktop keeps its column and
        only loses the frame. */
     .hero-pic{width:auto;margin-inline:0;border-radius:22px}
-    .ribbon{top:14px}
     .logo-h1 img{width:250px}
   }
 
@@ -556,7 +551,6 @@
   .pick-msg{font-size:.8rem;color:var(--red);font-weight:700;margin-top:6px;min-height:1.2em}
 
   .cform{margin-top:20px;border:3px solid var(--ink);border-radius:20px;background:#fff;padding:16px;box-shadow:6px 6px 0 var(--ink)}
-  .cform h3{font-family:"Baloo Bhaijaan 2","Noto Sans Arabic",sans-serif;font-weight:800;font-size:1.2rem;margin-bottom:6px}
   /* Two per row on a phone too - this is what the pack page does, and the
      min-width:560px gate was the whole reason this form stacked. */
   .g2{display:grid;gap:10px;grid-template-columns:1fr 1fr}
@@ -595,7 +589,60 @@
   @keyframes sp{to{transform:rotate(360deg)}}
   .cerr{display:none;margin-top:10px;background:#fdeeee;border:2px solid var(--red);border-radius:12px;padding:10px 12px;font-weight:700;color:#9d1b15}
   .cerr.on{display:block}
-  .ctrust{margin-top:10px;text-align:center;font-size:.84rem;color:var(--ink-soft);font-weight:700}
+  .ctrust{margin-top:8px;text-align:center;font-size:.84rem;color:var(--ink-soft);font-weight:700}
+
+  /* ===== 8 Dec 2026: ONE SCREEN - HIS PICK (B of three: "Go with B") =====
+     The offers live INSIDE the order box as two compact rows, so choosing and
+     filling in are one place. On a 393x760 phone the green button went from
+     1.44-1.62 screens below the offers to 0.91-0.97. Everything here is scoped
+     to .order-sec / .cform, so nothing else on the page moves.
+     The gift line keeps his style (amber, 800, 1.08em of its line); it only
+     shrinks with the card. The "do the sum" strip stays, on one line. */
+  .order-sec{padding-top:18px}
+  .order-sec .h2{font-size:1.65rem;margin-top:6px}
+  .order-sec .offer-pill.gone .eyebrow{font-size:.95rem;padding:4px 14px}
+  .cform{margin-top:14px;padding:12px 12px 14px}
+  .cform .fl{font-size:.8rem;margin-bottom:2px}
+  .cform .in,.cform .seg{height:44px}
+  .cform .fr{margin-top:8px}
+  .cform .qty button{width:36px;height:36px}
+  .cform .qty span{min-width:34px}
+  .cform .sum{margin-top:10px;padding-top:8px;gap:2px}
+  .cform .sum .tot{margin-top:4px;padding:7px 12px}
+  .cform .sum .tot b{font-size:1.4rem}
+  .cform .confirm{margin-top:10px;padding:11px}
+  /* the two offers, as rows */
+  .cform .plans{margin:2px 0 4px;gap:10px}
+  .cform .plan{border-width:2.5px;border-radius:12px;padding:9px 10px;box-shadow:none}
+  .cform .plan:hover{transform:none;box-shadow:none}
+  .cform .plan[aria-checked="true"]{box-shadow:none;background:#eaf7fd;border-color:var(--dz)}
+  .cform .plan-row{gap:9px}
+  .cform .radio{width:22px;height:22px}
+  .cform .plan-name b{font-size:1rem;line-height:1.2}
+  .cform .plan-name small{font-size:.73rem;line-height:1.35}
+  .cform .plan-price b{font-size:1.35rem}
+  .cform .plan .badge{top:-10px;font-size:.64rem;padding:0 8px}
+  /* the set's sum on ONE line: small pouch + price, three times */
+  .cform .deal{display:flex;justify-content:center;gap:12px;margin-top:6px;padding-top:6px}
+  .cform .deal-w{display:flex;align-items:center;gap:4px}
+  .cform .deal-w img{width:22px}
+  .cform .deal-w b,.cform .deal-w s{font-size:.9rem;margin:0}
+  .cform .deal-gift{font-size:.6rem;padding:0 5px;margin:0}
+  /* the world picker on one line (the pictures and names say "pick one") */
+  .cform .picker{margin-top:7px}
+  .cform .picker .q{display:none}
+  .cform .chips{gap:6px}
+  .cform .chip{flex-direction:row;justify-content:center;padding:4px 2px;font-size:.72rem;border-width:2px;border-radius:9px;gap:4px}
+  .cform .chip img{width:22px}
+  /* A narrow phone keeps the price beside the name (the card text is small
+     enough now), instead of the page-wide rule that drops it to its own row. */
+  @media(max-width:370px){
+    .cform .plan-row{flex-wrap:nowrap}
+    .cform .plan-name{flex:1 1 auto}
+    .cform .plan-price{flex:0 0 auto;display:block;padding:0}
+  }
+  /* The smallest phones (320 px): the world names alone, no thumbnail. */
+  @media(max-width:340px){.cform .chip img{display:none}}
 
   .done{display:none;margin-top:20px;border:3px solid var(--ink);border-radius:20px;background:#eaf7e6;padding:20px 16px;text-align:center;box-shadow:6px 6px 0 var(--ink)}
   .done.on{display:block}
@@ -689,12 +736,6 @@ fbq('track', 'PageView');
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.014" numOctaves="2" seed="6" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/></filter></svg>
 
 <div class="preview-chip">معاينة — ماشي محسوبة</div>
-
-<header id="hdr"><div class="bar">
-  <a href="/" aria-label="Curio"><img class="logo" src="/curio-logo.jpg" alt="Curio"></a>
-  <nav class="nav"><a href="/">الرئيسية</a><a href="/roubla/">روبلة</a><a href="/dlala/">دلالة</a></nav>
-  <button class="hdr-cta" type="button" data-go="order">اطلب</button>
-</div></header>
 
 <!-- ===== HERO ===== -->
 <section class="hero" id="top">
@@ -824,7 +865,12 @@ fbq('track', 'PageView');
      7 phone screens down; of those who did, 15% ordered. The cards, the form
      and the full set pre-selected are exactly as before - only the place moved.
      Worlds, why, gift, the questions and the box now follow below it.
-     ⛔ No reassurance or trust line was added here: his explicit instruction. -->
+     ⛔ No reassurance or trust line was added here: his explicit instruction.
+     8 Dec 2026, HIS PICK (B of three): ONE SCREEN. The offers moved INSIDE
+     the order box (see the CSS note "ONE SCREEN"). «معلوماتك» went, and the
+     one reassurance line moved from under the heading to under the green
+     button - moved, not added: still one line, same words. The three
+     options and their numbers: products/sticker puzzle/checkout-options/. -->
 <section class="block order-sec" id="order">
   <div class="wrap narrow">
     <div class="center">
@@ -859,7 +905,6 @@ fbq('track', 'PageView');
            centre. Keep them welded. -->
       <span class="offer-pill gone"><span class="eyebrow only-a not-family">الثالث علينا</span><span class="eyebrow only-family">عرض عائلة كيوريو</span><span class="eyebrow only-b">عرض الإطلاق</span></span>
       <h2 class="h2">اختار العرض تاعك</h2>
-      <p class="sub">تخلّص كي يوصلك. وقبل ما نبعثو، نعيّطولك نأكدو معاك.</p>
       <!-- The deadline tag sits beside the eyebrow above. Its comment lives
            with the markup; this script only takes it away once it is past. -->
       <script>
@@ -878,88 +923,86 @@ fbq('track', 'PageView');
       </script>
     </div>
 
-    <div class="plans" role="radiogroup" aria-label="العروض">
-      <!-- one world (both pages) -->
-      <div class="plan" data-plan="one" role="radio" aria-checked="false" tabindex="0">
-        <div class="plan-row">
-          <span class="radio" aria-hidden="true"></span>
-          <!-- v2, 7 Dec 2026, HIS CALL: buyers on the confirmation calls were
-               not sure what they get, so each card now names the sticker sheets
-               too (one sheet per board). The words are the BOX's own: its back
-               says «10 لوحات مرقمة» and «10 أوراق ملصقات», so the page and the
-               box in their hands say the same thing. (11+ takes the singular:
-               «30 ورقة».) ⛔ Not yet confirmed by him. -->
-          <span class="plan-name"><b>عالم واحد</b><small><span class="nw">10 لوحات</span> <span class="nw">+ 10 أوراق ملصقات</span></small></span>
-          <span class="plan-price"><b><span data-price="one">1,900</span> <small>دج</small></b></span>
-        </div>
-        <div class="picker">
-          <div class="q">اختار العالم:</div>
-          <div class="chips" data-pick="one"></div>
-        </div>
-      </div>
-
-      <!-- two worlds (page B only) -->
-      <div class="plan only-b" data-plan="two" role="radio" aria-checked="false" tabindex="0">
-        <div class="plan-row">
-          <span class="radio" aria-hidden="true"></span>
-          <span class="plan-name"><b>زوج عوالم</b><small>20 لوحة · توفّر <span data-save="two">500</span> دج</small></span>
-          <span class="plan-price"><b><span data-price="two">3,900</span> <small>دج</small></b><s data-compare="two">4,400</s></span>
-        </div>
-        <div class="picker">
-          <div class="q">اختار زوج عوالم:</div>
-          <div class="chips" data-pick="two"></div>
-          <div class="pick-msg" id="two-msg" aria-live="polite"></div>
-        </div>
-      </div>
-
-      <!-- the full collection -->
-      <div class="plan" data-plan="set" role="radio" aria-checked="true" tabindex="0">
-        <span class="badge only-a not-family">أكثر وحدة يطلبوها</span>
-        <span class="badge only-family">عرض عائلة كيوريو</span>
-        <span class="badge only-b">عرض الإطلاق</span>
-        <div class="plan-row">
-          <span class="radio" aria-hidden="true"></span>
-          <span class="plan-name">
-            <b>المجموعة الكاملة</b>
-            <!-- v2, 7 Dec 2026: THE GIFT sits in this line, after the counts (his
-                 layout, his wording). «6 لوحات تكتب وتمسح» read as "6 more boards?":
-                 لوحة is the puzzle board's own word on this page.
-                 ✅ HIS PICK, 7 Dec: «هدية: 6 ألعاب مصغّرة», plain amber text, no
-                 game names. Do not reword or restyle it without asking him. The
-                 thank-you upgrade line uses the same words. -->
-            <small class="only-a"><span class="nw">3 عوالم، 30 لوحة</span> <span class="nw">+ 30 ورقة ملصقات</span> <span class="nw gift">+ هدية: 6 ألعاب مصغّرة</span></small>
-            <small class="only-b">3 عوالم، 30 لوحة · توفّر <span data-save="set">1,700</span> دج</small>
-          </span>
-          <span class="plan-price"><b><span data-price="set">3,800</span> <small>دج</small></b><s class="only-b" data-compare="set">5,700</s></span>
-        </div>
-        <!-- "Do the sum for them" (his pick, 17 Nov). The deal is
-             2,200 x 2 = 4,400 and the page never showed it. Three pouches,
-             three prices, the third struck and stamped - next to the 4,400
-             the card already prints, so the arithmetic is on screen.
-             ⛔ only-a: page B is 4,900 with a two-world option, so this
-             strip would be untrue there. only-a also covers the family
-             door, which is correct - same pay-two-get-three offer.
-             Prices carry data-price so they can never drift from the store. -->
-        <div class="deal only-a">
-          <div class="deal-w"><img src="/products/rakibni/pouch-algeria.webp" width="622" height="640" loading="lazy" alt="الجزائر"><b data-price="one">1,900</b></div>
-          <div class="deal-w"><img src="/products/rakibni/pouch-animals.webp" width="622" height="640" loading="lazy" alt="الحيوانات"><b data-price="one">1,900</b></div>
-          <div class="deal-w free"><img src="/products/rakibni/pouch-vehicles.webp" width="622" height="640" loading="lazy" alt="المركبات"><s data-price="one">1,900</s><span class="deal-gift">هدية</span></div>
-        </div>
-        <!-- PAGE B's sum, 23 Nov. Same device, B's own arithmetic:
-             three pouches at 2,200 = the 6,600 struck on the card above.
-             No gift stamp - on B nothing is free, the saving is the
-             1,700 the card already names. -->
-        <div class="deal only-b">
-          <div class="deal-w"><img src="/products/rakibni/pouch-algeria.webp" width="622" height="640" loading="lazy" alt="الجزائر"><b data-price="one">1,900</b></div>
-          <div class="deal-w"><img src="/products/rakibni/pouch-animals.webp" width="622" height="640" loading="lazy" alt="الحيوانات"><b data-price="one">1,900</b></div>
-          <div class="deal-w"><img src="/products/rakibni/pouch-vehicles.webp" width="622" height="640" loading="lazy" alt="المركبات"><b data-price="one">1,900</b></div>
-        </div>
-      </div>
-    </div>
-
-
     <form class="cform" id="cform" novalidate onsubmit="return false">
-      <h3>معلوماتك</h3>
+      <!-- The offers, inside the order box since 8 Dec 2026 (one screen). -->
+      <div class="plans" role="radiogroup" aria-label="العروض">
+        <!-- one world (both pages) -->
+        <div class="plan" data-plan="one" role="radio" aria-checked="false" tabindex="0">
+          <div class="plan-row">
+            <span class="radio" aria-hidden="true"></span>
+            <!-- v2, 7 Dec 2026, HIS CALL: buyers on the confirmation calls were
+                 not sure what they get, so each card now names the sticker sheets
+                 too (one sheet per board). The words are the BOX's own: its back
+                 says «10 لوحات مرقمة» and «10 أوراق ملصقات», so the page and the
+                 box in their hands say the same thing. (11+ takes the singular:
+                 «30 ورقة».) ⛔ Not yet confirmed by him. -->
+            <span class="plan-name"><b>عالم واحد</b><small><span class="nw">10 لوحات</span> <span class="nw">+ 10 أوراق ملصقات</span></small></span>
+            <span class="plan-price"><b><span data-price="one">1,900</span> <small>دج</small></b></span>
+          </div>
+          <div class="picker">
+            <div class="q">اختار العالم:</div>
+            <div class="chips" data-pick="one"></div>
+          </div>
+        </div>
+
+        <!-- two worlds (page B only) -->
+        <div class="plan only-b" data-plan="two" role="radio" aria-checked="false" tabindex="0">
+          <div class="plan-row">
+            <span class="radio" aria-hidden="true"></span>
+            <span class="plan-name"><b>زوج عوالم</b><small>20 لوحة · توفّر <span data-save="two">500</span> دج</small></span>
+            <span class="plan-price"><b><span data-price="two">3,900</span> <small>دج</small></b><s data-compare="two">4,400</s></span>
+          </div>
+          <div class="picker">
+            <div class="q">اختار زوج عوالم:</div>
+            <div class="chips" data-pick="two"></div>
+            <div class="pick-msg" id="two-msg" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <!-- the full collection -->
+        <div class="plan" data-plan="set" role="radio" aria-checked="true" tabindex="0">
+          <span class="badge only-a not-family">أكثر وحدة يطلبوها</span>
+          <span class="badge only-family">عرض عائلة كيوريو</span>
+          <span class="badge only-b">عرض الإطلاق</span>
+          <div class="plan-row">
+            <span class="radio" aria-hidden="true"></span>
+            <span class="plan-name">
+              <b>المجموعة الكاملة</b>
+              <!-- v2, 7 Dec 2026: THE GIFT sits in this line, after the counts (his
+                   layout, his wording). «6 لوحات تكتب وتمسح» read as "6 more boards?":
+                   لوحة is the puzzle board's own word on this page.
+                   ✅ HIS PICK, 7 Dec: «هدية: 6 ألعاب مصغّرة», plain amber text, no
+                   game names. Do not reword or restyle it without asking him. The
+                   thank-you upgrade line uses the same words. -->
+              <small class="only-a"><span class="nw">3 عوالم، 30 لوحة</span> <span class="nw">+ 30 ورقة ملصقات</span> <span class="nw gift">+ هدية: 6 ألعاب مصغّرة</span></small>
+              <small class="only-b">3 عوالم، 30 لوحة · توفّر <span data-save="set">1,700</span> دج</small>
+            </span>
+            <span class="plan-price"><b><span data-price="set">3,800</span> <small>دج</small></b><s class="only-b" data-compare="set">5,700</s></span>
+          </div>
+          <!-- "Do the sum for them" (his pick, 17 Nov). The deal is
+               2,200 x 2 = 4,400 and the page never showed it. Three pouches,
+               three prices, the third struck and stamped - next to the 4,400
+               the card already prints, so the arithmetic is on screen.
+               ⛔ only-a: page B is 4,900 with a two-world option, so this
+               strip would be untrue there. only-a also covers the family
+               door, which is correct - same pay-two-get-three offer.
+               Prices carry data-price so they can never drift from the store. -->
+          <div class="deal only-a">
+            <div class="deal-w"><img src="/products/rakibni/pouch-algeria.webp" width="622" height="640" loading="lazy" alt="الجزائر"><b data-price="one">1,900</b></div>
+            <div class="deal-w"><img src="/products/rakibni/pouch-animals.webp" width="622" height="640" loading="lazy" alt="الحيوانات"><b data-price="one">1,900</b></div>
+            <div class="deal-w free"><img src="/products/rakibni/pouch-vehicles.webp" width="622" height="640" loading="lazy" alt="المركبات"><s data-price="one">1,900</s><span class="deal-gift">هدية</span></div>
+          </div>
+          <!-- PAGE B's sum, 23 Nov. Same device, B's own arithmetic:
+               three pouches at 2,200 = the 6,600 struck on the card above.
+               No gift stamp - on B nothing is free, the saving is the
+               1,700 the card already names. -->
+          <div class="deal only-b">
+            <div class="deal-w"><img src="/products/rakibni/pouch-algeria.webp" width="622" height="640" loading="lazy" alt="الجزائر"><b data-price="one">1,900</b></div>
+            <div class="deal-w"><img src="/products/rakibni/pouch-animals.webp" width="622" height="640" loading="lazy" alt="الحيوانات"><b data-price="one">1,900</b></div>
+            <div class="deal-w"><img src="/products/rakibni/pouch-vehicles.webp" width="622" height="640" loading="lazy" alt="المركبات"><b data-price="one">1,900</b></div>
+          </div>
+        </div>
+      </div>
       <div class="g2">
         <div><label class="fl" for="f-name">الاسم</label><input class="in" id="f-name" autocomplete="name" placeholder="الاسم واللقب"></div>
         <div><label class="fl" for="f-phone">الهاتف</label><input class="in" id="f-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05 / 06 / 07"></div>
@@ -1002,6 +1045,7 @@ fbq('track', 'PageView');
 
       <button type="button" class="confirm" id="confirm"><span class="spin" aria-hidden="true"></span><span>أكّد الطلب</span></button>
       <div class="cerr" id="cerr" role="alert"></div>
+      <p class="ctrust">تخلّص كي يوصلك. وقبل ما نبعثو، نعيّطولك نأكدو معاك.</p>
     </form>
 
     <div class="done" id="done" aria-live="polite">
