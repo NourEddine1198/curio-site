@@ -19,15 +19,16 @@
 
 <script>
 /* ===== WHO SEES WHAT (runs before anything is drawn) =====
-   ONE PRICE FOR EVERYONE, from 11 Dec 2026 (Nounouti: "Yes, lock it"):
+   ONE PRICE FOR EVERYONE, from 8 Dec 2026, with page v2 (Nounouti: "Yes, lock it";
+   moved up from 11 Dec on 8 Dec: "the page should go live today"):
    one world 1,900 · the full collection 3,800 (pay 2, the 3rd is a gift), on
    the plain products (rakibni-algeria… + rakibni-set-gift). The price test
-   (A 2,200 / B 1,600, 30 Nov - 10 Dec) came out a tie and is over: no coin
+   (A 2,200 / B 1,600, 30 Nov - 8 Dec) came out a tie and is over: no coin
    flip any more, and the page-B products (rakibni-b2-*) are not sold here.
    Every visitor still gets a random id kept in this browser, so visits, how
    far down they read and their orders keep being counted the same way:
-     "rakibni-one"  - new visitors from 11 Dec: the clean group.
-     "rakibni-back" - saw the page before 11 Dec (price test, carry-over or
+     "rakibni-one"  - new visitors from 8 Dec: the clean group.
+     "rakibni-back" - saw the page before 8 Dec (price test, carry-over or
                       the first test). Version = the one-world price they saw
                       then: A = 2,200 (page A, and both pages of the first
                       test), B = 1,600 (page B). Same 1,900 page, same id,
@@ -714,7 +715,7 @@ fbq('track', 'PageView');
         <div class="gslide"><img src="/products/rakibni/hero/g4.webp" width="880" height="587" loading="eager" fetchpriority="low" decoding="async" alt="كادو فالدار"></div>
       </div>
       <div class="glines" id="rk-glines" aria-hidden="true"><i class="gline on"></i><i class="gline"></i><i class="gline"></i><i class="gline"></i></div>
-      <!-- 11 Dec 2026: the launch ended on 10 Dec, the offer did not. Was
+      <!-- 8 Dec 2026: the launch label ended (it promised 10 Dec), the offer did not. Was
            «عرض الإطلاق: الثالث هدية»; now only what stays true. -->
       <div class="ribbon only-a not-family">الثالث هدية</div>
       <!-- HIS CALL, 23 Nov: page B's flag stays BARE. I had written the ladder
@@ -827,7 +828,7 @@ fbq('track', 'PageView');
 <section class="block order-sec" id="order">
   <div class="wrap narrow">
     <div class="center">
-      <!-- ⛔ 11 Dec 2026: THE LAUNCH IS OVER. The deadline sticker (his words,
+      <!-- ⛔ 8 Dec 2026: THE LAUNCH IS OVER. The deadline sticker (his words,
            "ends 10 December") is gone from the markup and the pill carries
            .gone; the eyebrow «عرض الإطلاق» became «الثالث علينا». The notes
            below are kept for the history of that sticker.
@@ -1281,7 +1282,7 @@ fbq('track', 'PageView');
   // V = the LAYOUT. Only "A" is shown now: the ladder (V "B") is retired with
   // the first test, and its code below simply never runs. ARM was the price
   // side of the price test (B sold rakibni-b2-* at 1,600 / 3,200). Since
-  // 11 Dec 2026 there is one price, so it is always A.
+  // 8 Dec 2026 there is one price, so it is always A.
   var V = 'A';
   var ARM = 'A';
   var COUNTED = ['rakibni-one','rakibni-back','rakibni-warm'].indexOf(RK.t) !== -1;
