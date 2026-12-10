@@ -598,7 +598,8 @@
      1.44-1.62 screens below the offers to 0.91-0.97. Everything here is scoped
      to .order-sec / .cform, so nothing else on the page moves.
      The gift line keeps his style (amber, 800, 1.08em of its line); it only
-     shrinks with the card. The "do the sum" strip stays, on one line. */
+     shrinks with the card. The "do the sum" strip stays, on one line. (9 Dec 2026: that strip is now the
+     3-box set card, see the r2 block below; the .deal CSS is unused since.) */
   .order-sec{padding-top:18px}
   .order-sec .h2{font-size:1.65rem;margin-top:6px}
   .order-sec .offer-pill.gone .eyebrow{font-size:.95rem;padding:4px 14px}
@@ -712,6 +713,36 @@
   /* The offers now sit right above the worlds block, and both are cream: an ink
      rule keeps them two sections instead of one long one. */
   .v2-sep{border-top:3px solid var(--ink)}
+  /* ===== 9 Dec 2026: THE 3-WORLDS CARD, HIS PICK (round 2, option 5) =====
+     "r2" = round 2 of the card redesign. The heading above the cards says the
+     deal; the set card shows 1,900 + 1,900 + «هدية» as three boxes, then 5,700
+     crossed and 3,800 big. Measured on 4 phone sizes: no taller than the old card
+     once the black label below is gone, so «أكّد الطلب» stays on the first screen.
+     After any change re-run checkout-options/pack-card/tools/shoot_measure_r2.py. */
+  /* the black «الثالث علينا» label goes: the heading says it now, in «هدية» words.
+     The family door keeps its «عرض عائلة كيوريو» label. */
+  :root:not([data-door="family"]) .order-sec .offer-pill{display:none}
+  .order-sec .h2.r2-h{font-size:1.6rem;margin-top:2px}
+  .cform .r2-pics{display:flex}
+  .cform .r2-strip{display:flex;align-items:flex-start;gap:3px}
+  .cform .r2-w{--pw:38px;display:flex;flex-direction:column;align-items:center;gap:2px;width:var(--pw)}
+  .cform .r2-w img{width:calc(var(--pw) - 4px);height:auto;display:block;filter:drop-shadow(1.5px 2px 0 rgba(22,19,16,.2))}
+  .cform .r2-w b{font-family:"Anton";font-weight:400;font-size:.9rem;line-height:1.15}
+  .cform .r2-w em{font-style:normal;font-weight:800;font-size:.72rem;line-height:1.45;color:#fff;background:var(--red);border:1.5px solid var(--ink);border-radius:999px;padding:0 7px;white-space:nowrap}
+  .cform .r2-op{font-family:"Anton";font-size:1.05rem;line-height:1;color:var(--ink-soft);margin-top:10px}
+  .cform .r2-pp{text-align:center}
+  .cform .r2-pp s{display:block;font-family:"Anton";font-size:1rem;line-height:1.1;opacity:.5;text-decoration-color:var(--red);text-decoration-thickness:2px}
+  .cform .r2-det{display:block;color:var(--ink-soft);font-weight:600;font-size:.73rem;line-height:1.35;text-align:start;margin-top:5px;padding-inline-start:31px}
+  .cform .r2-det .gift{color:#F7B318;font-weight:800;font-size:1.08em}
+  /* the family door's «عرض عائلة كيوريو» tag sits on the card's top edge: keep it off the pictures */
+  :root[data-door="family"] .r2e .plan[data-plan="set"] .plan-row{margin-top:9px}
+  /* the smallest phones (320 px): smaller boxes, and the price drops under them */
+  @media(max-width:340px){
+    .r2e .plan[data-plan="set"] .plan-row{flex-wrap:wrap}
+    .r2e .plan[data-plan="set"] .plan-name{flex:1 1 calc(100% - 40px)}
+    .r2e .plan[data-plan="set"] .r2-pp{flex:1 1 100%;display:flex;align-items:baseline;gap:8px;padding-inline-start:31px}
+    .r2e .r2-pics .r2-w{--pw:34px}
+  }
 </style>
 
 <!-- Meta Pixel (base + PageView; Purchase fires once on order success).
@@ -804,8 +835,8 @@ fbq('track', 'PageView');
 
       <!-- v2, 7 Dec 2026, HIS WORDS: the button was «اختار العرض تاعك»; he
            asked for something more direct, then typed it himself: «أطلب دوك».
-           Kept exactly as he wrote it. The heading above the offer cards keeps
-           «اختار العرض تاعك»: there you really do choose. -->
+           Kept exactly as he wrote it. (The heading above the offer cards said
+           «اختار العرض تاعك» until his 9 Dec 2026 pick; it now says the deal.) -->
       <button class="order-btn" type="button" data-go="order">أطلب دوك</button>
       <div class="specrow">
         <div class="s"><div class="n">3</div><div class="l">عوالم</div></div>
@@ -905,7 +936,9 @@ fbq('track', 'PageView');
            this box past the single visible pill and pulls the sticker off
            centre. Keep them welded. -->
       <span class="offer-pill gone"><span class="eyebrow only-a not-family">الثالث علينا</span><span class="eyebrow only-family">عرض عائلة كيوريو</span><span class="eyebrow only-b">عرض الإطلاق</span></span>
-      <h2 class="h2">اختار العرض تاعك</h2>
+      <!-- 9 Dec 2026, ✅ HIS PICK (option 5): the heading says the deal. It was
+           «اختار العرض تاعك». ⛔ Never «المجموعة الكاملة». -->
+      <h2 class="h2 r2-h" id="pk-head">خلّص زوج، والثالث هدية</h2>
       <!-- The deadline tag sits beside the eyebrow above. Its comment lives
            with the markup; this script only takes it away once it is past. -->
       <script>
@@ -926,7 +959,7 @@ fbq('track', 'PageView');
 
     <form class="cform" id="cform" novalidate onsubmit="return false">
       <!-- The offers, inside the order box since 8 Dec 2026 (one screen). -->
-      <div class="plans" role="radiogroup" aria-label="العروض">
+      <div class="plans r2e" role="radiogroup" aria-label="العروض">
         <!-- one world (both pages) -->
         <div class="plan" data-plan="one" role="radio" aria-checked="false" tabindex="0">
           <div class="plan-row">
@@ -960,48 +993,30 @@ fbq('track', 'PageView');
           </div>
         </div>
 
-        <!-- the full collection -->
-        <div class="plan" data-plan="set" role="radio" aria-checked="true" tabindex="0">
-          <span class="badge only-a not-family">أكثر وحدة يطلبوها</span>
+        <!-- the 3 worlds: pay for 2, the 3rd is a gift -->
+        <!-- 9 Dec 2026, ✅ HIS PICK (round 2, option 5). He found the old card "a lot of
+             text and no clear hierarchy", and said it must never be called «المجموعة
+             الكاملة»: people buy 2 and get the 3rd as a gift. So the heading above the
+             cards says the deal, and this card has no title: the 3 boxes (1,900 + 1,900
+             + «هدية», his picture) ARE the title, then 5,700 crossed and 3,800 big (his
+             other picture). data-price / data-compare keep every number in step with
+             the store (5,700 = 3 x the one-world price). The red «أكثر وحدة يطلبوها»
+             badge went with this layout (it can come back: it costs no height).
+             ⛔ Never «المجموعة الكاملة». Do not reword without asking him.
+             The options he chose from: products/sticker puzzle/checkout-options/pack-card/round-2.html -->
+        <!-- aria-labelledby: a screen reader names this radio «خلّص زوج، والثالث هدية، 3,800 دج، 3 عوالم…»
+             instead of reading the pictures ("الجزائر 1,900…") and the crossed 5,700 as prices. -->
+        <div class="plan" data-plan="set" role="radio" aria-checked="true" tabindex="0" aria-labelledby="pk-head pk-price pk-det">
           <span class="badge only-family">عرض عائلة كيوريو</span>
-          <span class="badge only-b">عرض الإطلاق</span>
           <div class="plan-row">
             <span class="radio" aria-hidden="true"></span>
-            <span class="plan-name">
-              <b>المجموعة الكاملة</b>
-              <!-- v2, 7 Dec 2026: THE GIFT sits in this line, after the counts (his
-                   layout, his wording). «6 لوحات تكتب وتمسح» read as "6 more boards?":
-                   لوحة is the puzzle board's own word on this page.
-                   ✅ HIS PICK, 7 Dec: «هدية: 6 ألعاب مصغّرة», plain amber text, no
-                   game names. Do not reword or restyle it without asking him. The
-                   thank-you upgrade line uses the same words. -->
-              <small class="only-a"><span class="nw">3 عوالم، 30 لوحة</span> <span class="nw">+ 30 ورقة ملصقات</span> <span class="nw gift">+ هدية: 6 ألعاب مصغّرة</span></small>
-              <small class="only-b">3 عوالم، 30 لوحة · توفّر <span data-save="set">1,700</span> دج</small>
-            </span>
-            <span class="plan-price"><b><span data-price="set">3,800</span> <small>دج</small></b><s class="only-b" data-compare="set">5,700</s></span>
+            <span class="plan-name r2-pics"><span class="r2-strip"><span class="r2-w"><img src="/products/rakibni/pouch-algeria.webp" width="622" height="640" loading="lazy" alt="الجزائر"><b data-price="one">1,900</b></span><span class="r2-op" aria-hidden="true">+</span><span class="r2-w"><img src="/products/rakibni/pouch-animals.webp" width="622" height="640" loading="lazy" alt="الحيوانات"><b data-price="one">1,900</b></span><span class="r2-op" aria-hidden="true">+</span><span class="r2-w r2-free"><img src="/products/rakibni/pouch-vehicles.webp" width="622" height="640" loading="lazy" alt="المركبات"><em>هدية</em></span></span></span>
+            <span class="plan-price r2-pp"><s data-compare="set">5,700</s><b id="pk-price"><span data-price="set">3,800</span> <small>دج</small></b></span>
           </div>
-          <!-- "Do the sum for them" (his pick, 17 Nov). The deal is
-               2,200 x 2 = 4,400 and the page never showed it. Three pouches,
-               three prices, the third struck and stamped - next to the 4,400
-               the card already prints, so the arithmetic is on screen.
-               ⛔ only-a: page B is 4,900 with a two-world option, so this
-               strip would be untrue there. only-a also covers the family
-               door, which is correct - same pay-two-get-three offer.
-               Prices carry data-price so they can never drift from the store. -->
-          <div class="deal only-a">
-            <div class="deal-w"><img src="/products/rakibni/pouch-algeria.webp" width="622" height="640" loading="lazy" alt="الجزائر"><b data-price="one">1,900</b></div>
-            <div class="deal-w"><img src="/products/rakibni/pouch-animals.webp" width="622" height="640" loading="lazy" alt="الحيوانات"><b data-price="one">1,900</b></div>
-            <div class="deal-w free"><img src="/products/rakibni/pouch-vehicles.webp" width="622" height="640" loading="lazy" alt="المركبات"><s data-price="one">1,900</s><span class="deal-gift">هدية</span></div>
-          </div>
-          <!-- PAGE B's sum, 23 Nov. Same device, B's own arithmetic:
-               three pouches at 2,200 = the 6,600 struck on the card above.
-               No gift stamp - on B nothing is free, the saving is the
-               1,700 the card already names. -->
-          <div class="deal only-b">
-            <div class="deal-w"><img src="/products/rakibni/pouch-algeria.webp" width="622" height="640" loading="lazy" alt="الجزائر"><b data-price="one">1,900</b></div>
-            <div class="deal-w"><img src="/products/rakibni/pouch-animals.webp" width="622" height="640" loading="lazy" alt="الحيوانات"><b data-price="one">1,900</b></div>
-            <div class="deal-w"><img src="/products/rakibni/pouch-vehicles.webp" width="622" height="640" loading="lazy" alt="المركبات"><b data-price="one">1,900</b></div>
-          </div>
+          <!-- v2, 7 Dec 2026: THE GIFT after the counts. ✅ HIS PICK: «هدية: 6 ألعاب مصغّرة»,
+               plain amber text, no game names. Do not reword or restyle it without asking
+               him. The counts are the box's own words (see the one-world card above). -->
+          <small class="r2-det" id="pk-det"><span class="nw">3 عوالم، 30 لوحة</span> <span class="nw">+ 30 ورقة ملصقات</span> <span class="nw gift">+ هدية: 6 ألعاب مصغّرة</span></small>
         </div>
       </div>
       <div class="g2">
@@ -1039,7 +1054,7 @@ fbq('track', 'PageView');
       </div>
 
       <div class="sum">
-        <div class="r"><span id="s-label">المجموعة الكاملة</span><b id="s-sub">3,800 دج</b></div>
+        <div class="r"><span id="s-label">3 عوالم (الثالث هدية)</span><b id="s-sub">3,800 دج</b></div>
         <div class="r"><span>التوصيل</span><b id="s-ship">حسب الولاية</b></div>
         <div class="r tot"><span>تخلّص فالباب</span><b id="s-total">—</b></div>
       </div>
@@ -1058,7 +1073,9 @@ fbq('track', 'PageView');
         <!-- v2, 7 Dec: same gift wording as the set card (was «و6 لوحات تكتب وتمسح»). -->
         <div class="us">نفس الكولي، نفس ثمن التوصيل. و6 ألعاب مصغّرة هدية معاها.</div>
         <div class="up-btns">
-          <button type="button" class="up-yes" id="up-yes">نعم، نحب المجموعة الكاملة</button>
+          <!-- 9 Dec 2026: never «المجموعة الكاملة» (his rule). «زيدوهملي» = "add them for me": the
+               head above names them («وخوذ العالمين الآخرين»). -->
+          <button type="button" class="up-yes" id="up-yes">إيه، زيدوهملي</button>
           <button type="button" class="up-no" id="up-no">لا شكرا، نبقى على طلبي</button>
         </div>
         <div class="up-res" id="up-res" aria-live="polite"></div>
@@ -1196,7 +1213,7 @@ fbq('track', 'PageView');
 <!-- ===== GIFT (full set only) ===== -->
 <section class="block gold halftone wavetop" id="gift">
   <div class="wrap center">
-    <span class="eyebrow">هدية مع المجموعة الكاملة</span>
+    <span class="eyebrow">هدية كي تدّي 3 عوالم</span>
     <h2 class="h2">6 ألعاب مصغرة 🎁</h2>
     <!-- ⛔ Every Arabic word below is MINE and NOT approved by Nounouti. The two
          game names especially: the print files name those sheets only in French
@@ -1210,7 +1227,7 @@ fbq('track', 'PageView');
          the box. ⛔ The wording is mine and not yet approved. -->
     <p class="sub">اكتب، امسح، وعاود العب</p>
     <p class="sub" style="font-size:.95rem;margin-top:6px">زوج متاهات، زوج «حوس ولقى»، وزوج «اكتشف الفروق السبعة»</p>
-    <p class="gift-only">يجيو غير مع المجموعة الكاملة.</p>
+    <p class="gift-only">يجيو غير كي تدّي 3 عوالم.</p>
     <div class="gifts" id="gift-strip"></div>
   </div>
 </section>
@@ -1314,7 +1331,7 @@ fbq('track', 'PageView');
 
 <!-- sticky buy bar (phone) -->
 <div class="mbar" id="mbar">
-  <div class="mp"><span id="mb-label">المجموعة الكاملة</span><b><span id="mb-price">3,800</span> دج</b></div>
+  <div class="mp"><span id="mb-label">3 عوالم (الثالث هدية)</span><b><span id="mb-price">3,800</span> دج</b></div>
   <button type="button" data-go="order">اطلب</button>
 </div>
 
@@ -1378,7 +1395,7 @@ fbq('track', 'PageView');
   function slugOf(plan){ return plan==='set' ? SET : plan==='two' ? duoSlug(state.two) : WORLD+state.one; }
   function worldPrice(){ return PRICE[WORLD+'algeria']; }
   function labelOf(plan){
-    if(plan==='set') return 'المجموعة الكاملة (3 عوالم)';
+    if(plan==='set') return '3 عوالم (الثالث هدية)';
     if(plan==='two') return 'زوج عوالم: '+state.two.slice().sort(function(x,y){return ORDER.indexOf(x)-ORDER.indexOf(y);}).map(function(k){return WORLDS[ORDER.indexOf(k)].short;}).join(' + ');
     return WORLDS[ORDER.indexOf(state.one)].name;
   }
@@ -1670,7 +1687,7 @@ fbq('track', 'PageView');
       .then(function(res){
         if(!res.ok){ b.disabled = false; b.style.opacity = '1'; $('up-res').textContent = res.j.error || 'ما قدرناش نبدّلوه — طلبك راه مسجّل كيما هو.'; return; }
         document.querySelector('#up .up-btns').style.display = 'none';
-        $('up-res').textContent = '✓ تبدّل للمجموعة الكاملة. الإجمالي الجديد: '+fmt(res.j.total)+' دج';
+        $('up-res').textContent = '✓ زدناهملك. الإجمالي الجديد: '+fmt(res.j.total)+' دج';
       })
       .catch(function(){ b.disabled = false; b.style.opacity = '1'; $('up-res').textContent = 'مشكل في الشبكة — طلبك راه مسجّل كيما هو.'; });
   });
