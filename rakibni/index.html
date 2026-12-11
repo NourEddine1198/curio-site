@@ -636,6 +636,22 @@
   .cform .chips{gap:6px}
   .cform .chip{flex-direction:row;justify-content:center;padding:4px 2px;font-size:.72rem;border-width:2px;border-radius:9px;gap:4px}
   .cform .chip img{width:22px}
+  /* The promo-code box (11 Dec 2026, for SUHBA). Closed to one small line by
+     default so the order form looks and reads the same for every visitor who
+     has no code; a code that arrives in a link opens it by itself. */
+  .cpn-open{background:none;border:0;padding:2px 0;font:inherit;font-size:.8rem;font-weight:700;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .cpn.open .cpn-open{text-decoration:none;cursor:default;color:var(--ink)}
+  .cpn-box{display:none;margin-top:4px}
+  .cpn.open .cpn-box{display:block}
+  .cpn-line{display:flex;gap:8px}
+  .cpn-line .in{flex:1;min-width:0;direction:ltr;text-align:center;text-transform:uppercase;font-weight:800;letter-spacing:.06em}
+  .cpn-btn{border:2.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:11px;padding:0 18px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer}
+  .cpn-btn:active{transform:translateY(1px)}
+  .cpn-msg{font-size:.8rem;font-weight:700;margin-top:4px;color:#1e7d43}
+  .cpn-msg:empty{display:none}
+  .cpn-msg.bad{color:#c0392b}
+  .sum .cpn-row{display:none;color:#1e7d43}
+  .sum .cpn-row.on{display:flex}
   /* A narrow phone keeps the price beside the name (the card text is small
      enough now), instead of the page-wide rule that drops it to its own row. */
   @media(max-width:370px){
@@ -760,6 +776,9 @@ fbq('track', 'PageView');
 </script>
 <!-- End Meta Pixel Code -->
 <script src="/assets/office-picker.js"></script>
+<!-- Not deferred on purpose: the checkout code reads it while the page is
+     still parsing (see the note at the top of the file). -->
+<script src="/assets/coupon-memory.js"></script>
 <script src="/assets/source-tracking.js" defer></script>
 </head>
 <body>
@@ -1053,8 +1072,26 @@ fbq('track', 'PageView');
         <div class="qty"><button type="button" id="q-minus" aria-label="نقّص">−</button><span id="q-val">1</span><button type="button" id="q-plus" aria-label="زيد">+</button></div>
       </div>
 
+      <!-- Promo code (11 Dec 2026, his "yes, now" for SUHBA). Every word here
+           is already live on the Roubla checkout - no new Darija. The SERVER
+           re-checks the code and charges its own discount; what this shows is
+           display only. A code is sent with the order ONLY once the store has
+           said it is valid, because the order API refuses the WHOLE order
+           when it gets a bad code. -->
+      <div class="fr cpn" id="cpn">
+        <button type="button" class="cpn-open" id="cpn-open" aria-expanded="false" aria-controls="cpn-box">عندك كود تخفيض؟</button>
+        <div class="cpn-box" id="cpn-box">
+          <div class="cpn-line">
+            <input class="in" id="f-coupon" placeholder="اكتب الكود هنا" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="كود التخفيض">
+            <button type="button" class="cpn-btn" id="cpn-apply">طبّق</button>
+          </div>
+          <div class="cpn-msg" id="cpn-msg" aria-live="polite"></div>
+        </div>
+      </div>
+
       <div class="sum">
         <div class="r"><span id="s-label">3 عوالم (الثالث هدية)</span><b id="s-sub">3,800 دج</b></div>
+        <div class="r cpn-row" id="cpn-row"><span id="cpn-label"></span><b id="cpn-off"></b></div>
         <div class="r"><span>التوصيل</span><b id="s-ship">حسب الولاية</b></div>
         <div class="r tot"><span>تخلّص فالباب</span><b id="s-total">—</b></div>
       </div>
@@ -1390,6 +1427,9 @@ fbq('track', 'PageView');
   var WORLD = ARM === 'B' ? 'rakibni-b2-' : 'rakibni-';
   var SET = ARM === 'B' ? 'rakibni-b2-set-gift' : V === 'A' ? 'rakibni-set-gift' : 'rakibni-set';
   var state = {plan:'set', one:'algeria', two:['algeria','animals'], qty:1, delivery:'home'};
+  // The promo code the store has confirmed (see "promo code" below). Declared
+  // up here because recalc() reads it and can run before that section does.
+  var COUPON = {code:'', off:0, tried:''}, couponPending = null, couponSeq = 0;
 
   function duoSlug(ws){ var a = ws.slice().sort(function(x,y){ return ORDER.indexOf(x)-ORDER.indexOf(y); }); return 'rakibni-duo-'+a[0]+'-'+a[1]; }
   function slugOf(plan){ return plan==='set' ? SET : plan==='two' ? duoSlug(state.two) : WORLD+state.one; }
@@ -1434,6 +1474,8 @@ fbq('track', 'PageView');
     state.plan = plan;
     plans.forEach(function(p){ p.setAttribute('aria-checked', p.getAttribute('data-plan')===plan ? 'true' : 'false'); });
     recalc();
+    // A code can be limited to some products: ask again for the new offer.
+    if(COUPON.code) checkCoupon(false);
   }
   plans.forEach(function(p){
     p.addEventListener('click', function(e){ if(!e.target.closest('.chip')) select(p.getAttribute('data-plan')); });
@@ -1569,7 +1611,14 @@ fbq('track', 'PageView');
     $('s-label').textContent = labelOf(state.plan) + (state.qty>1 ? ' × '+state.qty : '');
     $('s-sub').textContent = priced ? fmt(sub)+' دج' : '—';
     $('s-ship').textContent = f==null ? 'حسب الولاية' : fmt(f)+' دج';
-    $('s-total').textContent = (priced && f!=null) ? fmt(sub+f)+' دج' : '—';
+    // A code comes off once per order (the store does the same), never below 0.
+    var off = (priced && COUPON.code) ? Math.min(COUPON.off, sub) : 0;
+    $('cpn-row').classList.toggle('on', !!COUPON.code);
+    if(COUPON.code){
+      $('cpn-label').textContent = 'كود التخفيض: '+COUPON.code;
+      $('cpn-off').textContent = COUPON.off>0 ? (priced ? '−'+fmt(off)+' دج' : '—') : '✓ محسوب';
+    }
+    $('s-total').textContent = (priced && f!=null) ? fmt(sub-off+f)+' دج' : '—';
     $('mb-label').textContent = labelOf(state.plan);
     $('mb-price').textContent = priced ? fmt(unit) : '—';
   }
@@ -1582,6 +1631,68 @@ fbq('track', 'PageView');
     try{ var src = window.curioSource ? window.curioSource() : {}; ['utm_source','utm_campaign','utm_content','referrer'].forEach(function(k){ if(src[k]) body[k]=src[k]; }); }catch(e){}
     try{ fetch(API+'/api/split/visit', {method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(body), keepalive:true, credentials:'omit'}).catch(function(){}); }catch(e){}
   });
+
+  /* ===== promo code (11 Dec 2026, for SUHBA) =====
+     Same behaviour and the same words as the Roubla checkout: typed, or
+     arriving in a link (?code=SUHBA), checked live with the store so the total
+     drops at once. assets/coupon-memory.js keeps a link's code for 7 days; the
+     inline fallback keeps checkout alive if that file ever fails to load. */
+  var CC = window.curioCoupon || {
+    remember:function(c){ try{ sessionStorage.setItem('curio-code', c); }catch(e){} },
+    forget:function(){ try{ sessionStorage.removeItem('curio-code'); }catch(e){} },
+    recall:function(){ try{ return (new URLSearchParams(location.search).get('code') || sessionStorage.getItem('curio-code') || '').trim().toUpperCase(); }catch(e){ return ''; } }
+  };
+  function couponTyped(){ return ($('f-coupon').value || '').trim().toUpperCase(); }
+  function openCoupon(){ $('cpn').classList.add('open'); $('cpn-open').setAttribute('aria-expanded', 'true'); }
+  function closeCoupon(){ $('cpn').classList.remove('open'); $('cpn-open').setAttribute('aria-expanded', 'false'); }
+  /* silent = the page is putting back a remembered code by itself: if it does
+     not fit, say nothing and close the box. A code from another product's link
+     (a Roubla-only code, say) stays in the memory for that product's page. */
+  function checkCoupon(silent){
+    var code = couponTyped(), msg = $('cpn-msg'), seq = ++couponSeq;
+    // The same good code asked again for another offer: keep showing it meanwhile.
+    var again = !!code && code === COUPON.code;
+    if(!again) COUPON = {code:'', off:0, tried:code};
+    msg.classList.remove('bad'); msg.textContent = '';
+    if(!code){ CC.forget(); couponPending = null; recalc(); return Promise.resolve(); }
+    if(!again){ msg.textContent = 'نتأكدو من الكود…'; recalc(); }
+    var p = fetch(API+'/api/coupons/check', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({code:code, slugs:[slugOf(state.plan)]})})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(seq !== couponSeq) return;
+        msg.textContent = '';
+        if(j && j.valid){ COUPON = {code:code, off:(+j.discount || 0), tried:code}; CC.remember(code); return; }
+        COUPON = {code:'', off:0, tried:code};
+        if(silent){
+          if(!(j && j.reason === 'products')) CC.forget();
+          $('f-coupon').value = ''; COUPON.tried = ''; closeCoupon();
+          return;
+        }
+        CC.forget();
+        msg.textContent = (j && j.reason === 'products') ? 'هاذ الكود ما يخدمش مع هاذ المنتج' : 'الكود ما هوش صحيح، تأكد منّو';
+        msg.classList.add('bad');
+      })
+      .catch(function(){
+        if(seq !== couponSeq) return;
+        if(again){ msg.textContent = ''; return; }   // keep it: the store checks it again with the order anyway
+        COUPON.tried = '';                            // never checked: ask again on the next tap
+        if(!silent){ msg.textContent = 'ما قدرناش نتأكدو من الكود — عاود جرب'; msg.classList.add('bad'); }
+        else msg.textContent = '';
+      })
+      .then(function(){ if(seq === couponSeq){ couponPending = null; recalc(); } });
+    couponPending = p;
+    return p;
+  }
+  $('cpn-open').addEventListener('click', function(){ openCoupon(); $('f-coupon').focus(); });
+  // (Tapping «طبّق» blurs the field first, and that "change" already asked.)
+  $('cpn-apply').addEventListener('click', function(){ if(couponPending && couponTyped() === COUPON.tried) return; checkCoupon(false); });
+  $('f-coupon').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); checkCoupon(false); } });
+  // Typed a code and moved on without «طبّق»: check it anyway.
+  $('f-coupon').addEventListener('change', function(){ if(couponTyped() !== COUPON.tried) checkCoupon(false); });
+  (function(){ try{
+    var saved = CC.recall();
+    if(saved){ $('f-coupon').value = saved; openCoupon(); checkCoupon(true); }
+  }catch(e){} })();
 
   /* ===== order ===== */
   function showErr(msg){ var e=$('cerr'); e.textContent = msg; e.classList.add('on'); }
@@ -1619,13 +1730,26 @@ fbq('track', 'PageView');
   }
 
   var placed = null, busy = false;
-  $('confirm').addEventListener('click', function(){
+  function onConfirm(afterCheck){
     if(busy) return; clearErr();
     var bad = validate(); if(bad){ showErr(bad); return; }
     // Belt and braces behind syncOffers(): never POST an offer the shop has
     // no row for. Better a plain sentence here than the server's refusal
     // after everything has been typed in.
     if(ACTIVE[slugOf(state.plan)] === false){ showErr('هاد العرض مازال ما حلّيناهش. راسلنا في الانستغرام و نعلموك.'); return; }
+    // A promo code still being checked, or typed and never checked: finish
+    // that first and come back, so the total on screen is the one we send.
+    var typed = couponTyped();
+    // (afterCheck: we are back from that check - never start another one, or
+    // a dead network would loop here forever.)
+    if(couponPending || (!afterCheck && typed && typed !== COUPON.tried)){
+      var cb = $('confirm'); cb.disabled = true;
+      (couponPending || checkCoupon(false)).then(function(){ cb.disabled = false; onConfirm(true); });
+      return;
+    }
+    // A code the store said no to is never sent: the order API would refuse
+    // the whole order for it. Say why, here, beside the button.
+    if(typed && !COUPON.code){ showErr($('cpn-msg').textContent || 'الكود ما هوش صحيح، تأكد منّو'); return; }
     busy = true; var btn = $('confirm'); btn.disabled = true;
     var slug = slugOf(state.plan);
     var payload = {
@@ -1644,6 +1768,7 @@ fbq('track', 'PageView');
       payload.officeCommune = off ? off.officeCommune : csel.value;
       if(off){ payload.officeName = off.officeName; payload.officeHubId = off.officeHubId; }
     }
+    if(COUPON.code) payload.couponCode = COUPON.code;
     if(COUNTED){ payload.splitTest = RK.t; payload.splitVariant = RK.v; }
     if(window.curioSource) try{ Object.assign(payload, window.curioSource()); }catch(e){}
     fetch(API+'/api/orders', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)})
@@ -1658,7 +1783,8 @@ fbq('track', 'PageView');
         showDone();
       })
       .catch(function(){ busy = false; btn.disabled = false; showErr('مشكل في الشبكة، عاود جرّب.'); });
-  });
+  }
+  $('confirm').addEventListener('click', function(){ onConfirm(false); });
 
   /* ===== thank-you + the one upgrade offer ===== */
   function showDone(){
