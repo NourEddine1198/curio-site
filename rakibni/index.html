@@ -1701,18 +1701,29 @@ fbq('track', 'PageView');
   ['input','change'].forEach(function(ev){
     $('cform').addEventListener(ev, function(e){ if(e.target.classList) e.target.classList.remove('bad'); clearErr(); });
   });
+  /* Mirror the store's normalizeDzPhone (lib/dz-phone.ts) exactly: ten digits
+     starting 05, 06 or 07; a bare national number is only missing its leading
+     zero. Until 16 Dec 2026 two right numbers were refused here as "wrong":
+     one typed on an Arabic keyboard («٠٧٨٢…», which \D threw away whole) and
+     one auto-filled as +213 / 00213. Both are the same phone. Returns the
+     canonical 0XXXXXXXXX, or '' when it really is not a mobile number. */
+  function dzPhone(v){
+    var d = String(v||'')
+      .replace(/[٠-٩]/g, function(c){ return String(c.charCodeAt(0)-0x660); })
+      .replace(/[۰-۹]/g, function(c){ return String(c.charCodeAt(0)-0x6f0); })
+      .replace(/\D/g,'');
+    if(d.indexOf('00213')===0) d = d.slice(5); else if(d.indexOf('213')===0) d = d.slice(3);
+    if(d.length===9 && /^[567]/.test(d)) d = '0' + d;
+    return /^0[567]\d{8}$/.test(d) ? d : '';
+  }
   function validate(){
     var n=$('f-name'), p=$('f-phone'), a=$('f-addr');
     [n,p,wsel,csel,a].forEach(function(el){ el.classList.remove('bad'); });
     if(n.value.trim().length<2){ n.classList.add('bad'); n.focus(); return 'اكتب اسمك.'; }
-    /* Mirror the store's normalizeDzPhone exactly: ten digits starting 05, 06
-       or 07, and a bare national number is only missing its leading zero. The
-       old check passed anything 9 digits or longer, so a wrong number got
+    /* The old check passed anything 9 digits or longer, so a wrong number got
        through here and was refused by the server AFTER the button - the worst
        possible moment to tell someone. */
-    var digits = p.value.replace(/\D/g,'');
-    if(digits.length===9 && /^[567]/.test(digits)) digits = '0' + digits;
-    if(!/^0[567]\d{8}$/.test(digits)){ p.classList.add('bad'); p.focus(); return 'اكتب رقم هاتف صحيح (05 / 06 / 07).'; }
+    if(!dzPhone(p.value)){ p.classList.add('bad'); p.focus(); return 'اكتب رقم هاتف صحيح (05 / 06 / 07).'; }
     if(!wsel.value){ wsel.classList.add('bad'); wsel.focus(); return 'اختار الولاية.'; }
     /* A wilaya we DO deliver to, just not the way they picked: the courier
        has a home rate and no counter in 54 and 57. The old check lumped this
@@ -1754,7 +1765,9 @@ fbq('track', 'PageView');
     var slug = slugOf(state.plan);
     var payload = {
       customerName: $('f-name').value.trim(),
-      customerPhone: $('f-phone').value.trim(),
+      // The cleaned 0XXXXXXXXX the check above accepted, so the store gets the
+      // same number this page judged, whatever keyboard it was typed on.
+      customerPhone: dzPhone($('f-phone').value) || $('f-phone').value.trim(),
       wilayaCode: wsel.value,
       deliveryType: state.delivery==='home' ? 'HOME' : 'OFFICE',
       items: [{slug:slug, quantity:state.qty}],
